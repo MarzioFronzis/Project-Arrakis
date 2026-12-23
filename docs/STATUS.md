@@ -1,7 +1,24 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-23. Branch locale `dev/m06`, mai inviato a GitHub.
+Aggiornato: 2026-12-23. Branch `dev/m06`; `main` contiene ancora solo la pre-produzione.
 **Fase: gate M6, in attesa della prova del produttore.** L'espansione oltre la demo è ferma, come da mandato.
+
+## Avvio rapido
+Apri `builds\Windows\ProjectArrakis.exe`, tenendo `ProjectArrakis.pck` nella stessa cartella. Le build non sono nel repository: da un clone si creano con `tools\godot.ps1 export` (vedi [README](../README.md)).
+
+## Milestone
+- **Completate:** M0 setup, M1 camminare, M2 guida, M3 minaccia, M4 cavalcata, M5 storia.
+- **Aperta:** M6 demo. Mancano la prova del produttore e l'avvio su Mac.
+- **Non iniziate:** M7–M10, da approvare dopo M6.
+
+## Funzionalità implementate
+- **Mondo:** terreno deterministico a chunk con tre livelli di dettaglio, sette luoghi narrativi, 18 affioramenti sicuri, confini naturali, sei atmosfere e tempesta.
+- **Personaggio:** camminata, corsa con fiato, salto, scavalcamento, salute, acqua, camera con collisione.
+- **Mezzo:** guida arcade, aderenza diversa su sabbia e roccia, ribaltamento e reset.
+- **Verme:** reazione alle vibrazioni, ricerca, avvicinamento sotto la sabbia, emersione, inseguimento, attacco con preavviso, ritiro.
+- **Cavalcata:** segnalatore, aggancio al fianco, sterzo e andatura liberi, stabilità, presa, discesa, caduta con ripristino.
+- **Storia:** capitolo I in 21 passi, 45 battute doppiate in italiano e inglese, due cinematiche in-engine saltabili, nave e titolo durante la cavalcata, esplorazione libera finale.
+- **Sistema:** salvataggi atomici con backup, menu, pausa, mappa, bussola, sottotitoli scalabili, tre preset grafici, rimappatura di tastiera e controller.
 
 ## Ambiente
 - Godot 4.8.stable.official.6b1d9928d, renderer Compatibility (OpenGL 3.3), fisica Jolt. Binario e template verificati con SHA-512.
@@ -22,6 +39,9 @@ Aggiornato: 2026-12-23. Branch locale `dev/m06`, mai inviato a GitHub.
 | M6 demo | PARZIALE | build Windows installata in una cartella nuova: storia completa in inglese; export macOS creato; verifica asset | build Mac su un Mac; partita di una persona; preset medio sull'hardware di riferimento |
 
 "Bot" indica un giocatore automatico che usa le azioni di input reali e orienta la camera. Le suite girano senza finestra, a passo fisso di 60 Hz. L'aspetto è stato controllato su screenshot catturati dal gioco, in finestra.
+
+### Ultima regressione
+2026-12-23, 69 secondi, tutte superate: `core`, `streaming`, `player`, `walk10`, `vehicle`, `worm`, `ride1`, `ride2`, `ride3`, `rideedge`, `ui`, `story`, `replay`, più `negative`, che deve fallire. Verifica asset superata: 124 file, 6,1 MB. Avvio e chiusura in finestra della build Windows riusciti.
 
 ## Prestazioni
 Build release Windows, sincronia verticale e limite FPS disattivati, seed 48104. I valori del preset basso sono i peggiori fra i tre run.
@@ -54,7 +74,10 @@ Il bot, che conosce la strada e non esita, completa la storia in 11,1 minuti asc
 - **Cielo a cupola** invece di Sky: evita di ricalcolare la radianza a ogni cambio di palette.
 - **Giro dell'acqua e segnalatore in tre pezzi**: battute e attività minori aggiunte per la durata, coerenti con la story bible. Nuovi nomi provvisori: Mirsa e Dorel.
 
-## Limiti noti
+## Problemi residui
+- Nessun crash, softlock o perdita di salvataggi nota nel percorso provato.
+- Picco isolato di 451 ms in guida, visto una volta e non più ripetuto: causa non accertata.
+- La build Windows non è firmata: SmartScreen può mostrare un avviso.
 - Le voci italiane di Narem, Iram e Dorel nascono dallo stesso modello con tono diverso, a 16 kHz: la qualità è inferiore a quella di Tessa.
 - I personaggi non muovono le labbra e i volti sono molto semplici.
 - Il combattimento non è presente: le specifiche lo indicano come opzionale per la demo.
