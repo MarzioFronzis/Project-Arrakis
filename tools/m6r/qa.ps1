@@ -12,7 +12,12 @@ while ($q.Count -or $live.Count) {
     Start-Sleep -Milliseconds 200
     foreach ($s in @($live.Keys)) {
         $p = $live[$s]
-        if (-not $p.HasExited) { if ($t.Elapsed.TotalSeconds -gt $Timeout) { Stop-Process -Id $p.Id; "TIMEOUT $s" }; continue }
+        if (-not $p.HasExited) { $broken = Select-String -Path ".tools\work\qa_$s.err" -Pattern 'Parse Error|Compile Error|Compilation failed' -Quiet
+            if ($broken -or $t.Elapsed.TotalSeconds -gt $Timeout) {
+                Get-CimInstance Win32_Process -Filter "ParentProcessId=$($p.Id)" | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
+                Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; $bad++
+                $(if ($broken) { "NON COMPILA $s" } else { "TIMEOUT $s" }); $p.WaitForExit(3000) | Out-Null
+            } else { continue } }
         $live.Remove($s); if ($p.ExitCode) { $bad++ }
         "== $s exit $($p.ExitCode) a $([int]$t.Elapsed.TotalSeconds) s"
         Get-Content ".tools\work\qa_$s.log" | Where-Object { $_ -match '^(B0|B1|B2|C1|M6R) |^  ' }

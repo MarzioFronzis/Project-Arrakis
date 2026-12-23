@@ -13,6 +13,7 @@ var hf := PackedFloat32Array()
 var mats: Array[ShaderMaterial] = []
 var sand: Array[ShaderMaterial] = []
 var _cache := {}
+var _rock := PackedByteArray()
 var _near_sun: Texture2D
 var _far_sun: Texture2D
 
@@ -41,6 +42,20 @@ func height(x: float, z: float) -> float:
 
 func normal(x: float, z: float, e := 1.0) -> Vector3:
 	return Vector3(height(x - e, z) - height(x + e, z), 2.0 * e, height(x, z - e) - height(x, z + e)).normalized()
+
+
+## Metri dalla roccia che ripara dal verme; zero sopra di essa.
+func rock_dist(x: float, z: float) -> float:
+	if _rock.is_empty():
+		_rock = FileAccess.get_file_as_bytes(DIR + "sector/rock.bin")
+	var fx := clampf((x + 256.0) / 4.0 - 0.5, 0.0, 126.99)
+	var fz := clampf((z + 256.0) / 4.0 - 0.5, 0.0, 126.99)
+	var i := int(fx)
+	var j := int(fz)
+	fx -= i
+	fz -= j
+	var k := j * 128 + i
+	return lerpf(lerpf(_rock[k], _rock[k + 1], fx), lerpf(_rock[k + 128], _rock[k + 129], fx), fz)
 
 
 func at(x: float, z: float, up := 0.0) -> Vector3:

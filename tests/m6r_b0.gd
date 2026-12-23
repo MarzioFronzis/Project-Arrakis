@@ -1,6 +1,8 @@
 extends Node
 ## Cancello B0. --qa=gait|rover|run|edge  (parti indipendenti, eseguibili in parallelo)
 
+var TAG: String:
+	get: return "B1" if box.args["qa"].begins_with("eco") or box.args["qa"] in ["ride", "fauna", "npc"] else ("B0" if box.args["qa"] in ["gait", "rover", "run10", "edge"] else "B2")
 var box: Sandbox
 var fails := 0
 var frame_fn := Callable()
@@ -12,7 +14,7 @@ func _ready() -> void:
 
 func check(n: String, ok: bool, info := "") -> void:
 	fails += int(not ok)
-	print("B0 ", "PASS " if ok else "FAIL ", n, "  ", info)
+	print(TAG + " ", "PASS " if ok else "FAIL ", n, "  ", info)
 
 
 func phys(n: int) -> void:
@@ -26,10 +28,12 @@ func release() -> void:
 
 
 func _run() -> void:
-	box.worm.wait = 1e9
+	box.god = true
+	if box.args["qa"] in ["gait", "rover", "run10"]:
+		box.worm.enabled = false
 	await phys(20)
 	await call("_" + String(box.args["qa"]))
-	print("B0 RESULT ", box.args["qa"], " ", "PASS" if fails == 0 else "FAIL %d" % fails)
+	print(TAG + " RESULT ", box.args["qa"], " ", "PASS" if fails == 0 else "FAIL %d" % fails)
 	get_tree().quit(mini(fails, 1))
 
 
@@ -303,16 +307,23 @@ func _edge() -> void:
 	# Verme addosso da tre angoli: spinta senza salti.
 	for z: float in [50.0, 62.0, 74.0]:
 		p.teleport(box.sector.at(-8, z, 0.05))
-		box.worm.wait = 0.0
+		var w := box.worm
+		w.place(Vector3(60, 0, 62), -PI / 2, -3.0)
+		w.state = Creature.W.DIVE
+		w.speed = 13.0
 		var step := 0.0
 		var last := p.global_position
 		var fell := false
 		for i in 3000:
 			await get_tree().physics_frame
+			if step < 0.6 and p.global_position.distance_to(last) > 0.6:
+				print("  salto i=%d %s -> %s stato %d vel %s shove %s last_safe %s" % [i, last, p.global_position, p.state, p.velocity, p.shove, p.last_safe])
 			step = maxf(step, p.global_position.distance_to(last))
 			last = p.global_position
 			fell = fell or last.y < box.sector.height(last.x, last.z) - 0.6
-			if i > 30 and not box.worm.active:
+			w.goal = Vector3(-200, 0, 62)
+			w.depth = -3.0
+			w.t = 1.0
+			if i > 720:
 				break
-		box.worm.wait = 1e9
 		check("passaggio del verme z=%.0f" % z, step < 0.6 and not fell, "spostamento max per passo %.2f m" % step)

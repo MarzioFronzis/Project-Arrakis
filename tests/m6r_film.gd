@@ -20,7 +20,8 @@ func pan(yaw: float, pitch: float, s: float) -> void:
 
 func _run() -> void:
 	box._hint.visible = false
-	box.worm.wait = 1e9
+	box.worm.enabled = false
+	box.god = true
 	var c := box.cam
 	c.yaw = deg_to_rad(205)
 	c.pitch = -0.05
@@ -66,15 +67,11 @@ func _run() -> void:
 	box.player.teleport(box.sector.at(-2, 36, 0.05), PI)
 	c.snap(deg_to_rad(200))
 	c.pitch = 0.02
-	box.worm._dir = 1
-	box.worm._route()
-	box.worm.active = true
-	box.worm.visible = true
-	box.worm.head = 205.0
+	box.worm.stage(Vector3(70, 0, 66), -PI / 2, 0.5, 14.0)
 	pan(deg_to_rad(165), 0.03, 11.0)
 	await secs(12.0)
-	box.worm.active = false
-	box.worm.visible = false
+	box.worm.unstage()
+	box.worm.enabled = false
 	for m in box.sector.sand:
 		m.set_shader_parameter("trail_n", 0)
 	for d in box.worm._dust:

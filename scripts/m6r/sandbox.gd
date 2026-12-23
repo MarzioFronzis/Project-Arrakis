@@ -3,23 +3,32 @@ extends Node3D
 ## Prova artistica M6R-A: un settore, tre luci, Narem, mezzo, rifugio e verme. Nessuna missione.
 
 const START := Vector3(-38.0, 0, -31.0)
-const HELP := "WASD muovi   Mouse guarda   Shift corri   C andatura irregolare   Spazio salta / freno   E sali o scendi dal mezzo   R raddrizza\n1 giorno   2 tramonto   3 tempesta   N richiama il passaggio del verme   H nascondi testo   Esc pausa"
+const HELP := "WASD muovi   Mouse guarda   Shift corri   C passo irregolare   Spazio salta / freno   E interagisci   R raddrizza   H nascondi testo   Esc pausa"
 
 var sector: Sector
 var light: LightRig
 var player: Narem
 var rover: Rover
 var worm: Creature
+var eco: Ecology
+var life: Life
+var weather := "day"
+var god := false                           # prove: danni disattivati
+var safe_spot := START
+var _safe_yaw := PI
+var _calm := 0.0
 var cam: OrbitCam
 var args := {}
 var limit := 236.0
 var auto := false
+var debug := false
 var ready_done := false
 var _storm: Array[CPUParticles3D] = []
 var _hud: CanvasLayer
 var _hint: Label
 var _prompt: Label
 var _pause: Control
+var _black: ColorRect
 var _hint_t := 16.0
 var _msg := ""
 var _msg_t := 0.0
@@ -30,6 +39,7 @@ func _ready() -> void:
 		var kv := a.trim_prefix("--").split("=")
 		args[kv[0]] = kv[1] if kv.size() > 1 else "1"
 	auto = ["shots", "suite", "bench", "film", "qa"].any(func(k: String) -> bool: return args.has(k))
+	debug = args.has("debug")
 	if auto:
 		Settings.persist = false
 	_inputs()
@@ -52,12 +62,18 @@ func _ready() -> void:
 	player = Narem.new()
 	player.box = self
 	add_child(player)
+	eco = Ecology.new()
+	eco.box = self
+	add_child(eco)
 	worm = Creature.new()
 	worm.box = self
 	cam = OrbitCam.new()
 	cam.box = self
 	add_child(cam)
 	add_child(worm)
+	life = Life.new()
+	life.box = self
+	add_child(life)
 	_storm_fx()
 	quality(args.get("quality", "medium"))
 	set_light(args.get("light", "day"))
@@ -69,9 +85,14 @@ func _ready() -> void:
 	ready_done = true
 	if auto:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-		var s: Node = load("res://tests/m6r_%s.gd" % ("b0" if args.has("qa") else "shots" if args.has("shots") else (("film" if args["film"] == "1" else "film_" + String(args["film"])) if args.has("film") else "tests"))).new()
+		var s: Node = load("res://tests/m6r_%s.gd" % (_qa_file() if args.has("qa") else "shots" if args.has("shots") else (("film" if args["film"] == "1" else "film_" + String(args["film"])) if args.has("film") else "tests"))).new()
 		s.set("box", self)
 		add_child(s)
+
+
+func _qa_file() -> String:
+	var q: String = args["qa"]
+	return "b0" if q in ["gait", "rover", "run10", "edge"] else ("b1" if q.begins_with("eco") or q in ["ride", "fauna", "npc"] else "b2")
 
 
 func _inputs() -> void:
@@ -107,6 +128,7 @@ func quality(q: String) -> void:
 
 
 func set_light(k: String) -> void:
+	weather = k
 	light.apply(k)
 	Fx.set_light(k)
 	for p in _storm:
@@ -134,6 +156,11 @@ func _storm_fx() -> void:
 func _build_hud() -> void:
 	_hud = CanvasLayer.new()
 	add_child(_hud)
+	_black = ColorRect.new()
+	_black.color = Color(0.03, 0.02, 0.015, 0.0)
+	_black.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_black.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hud.add_child(_black)
 	_hint = _label(17, Vector2(28, -74), Control.PRESET_BOTTOM_LEFT)
 	_hint.text = "Caricamento del settore..."
 	_prompt = _label(20, Vector2(-120, -140), Control.PRESET_CENTER_BOTTOM)
@@ -201,14 +228,99 @@ func _unhandled_input(e: InputEvent) -> void:
 		interact()
 	elif e is InputEventKey and e.pressed and not e.echo:
 		match e.physical_keycode:
-			KEY_1: set_light("day")
-			KEY_2: set_light("sunset")
-			KEY_3: set_light("storm")
-			KEY_N: worm.call_pass()
+			KEY_1: if debug: set_light("day")
+			KEY_2: if debug: set_light("sunset")
+			KEY_3: if debug: set_light("storm")
+			KEY_N: if debug: eco.heat = 1.0
 			KEY_H:
 				_hint.visible = not _hint.visible
 				_hint.modulate.a = 1.0
 				_hint_t = 1e9
+
+
+## --- Danni e ripresa -------------------------------------------------------------------
+
+func struck_by_worm(o: Node3D, dir: Vector3) -> void:
+	cam.shake(1.0)
+	if o == rover:
+		rover.toss(dir)
+		hurt(0.42, Vector3.ZERO)
+	else:
+		hurt(0.70, dir * 10.0, 6.0)
+
+
+func hurt(k: float, push: Vector3, up := 3.0) -> void:
+	if player.state in [Narem.S.CUTSCENE, Narem.S.DEAD]:
+		return
+	_calm = 0.0
+	cam.shake(0.7)
+	if push != Vector3.ZERO:
+		player.knock(push, up)
+	if god:
+		return
+	player.hp -= k
+	if player.hp <= 0.0:
+		caught()
+
+
+## Nessuna morte mostrata: dissolvenza e ritorno all'ultimo riparo.
+func caught() -> void:
+	if player.state == Narem.S.DEAD:
+		return
+	player.set_state(Narem.S.DEAD)
+	_fade(1.0, 0.7)
+	await get_tree().create_timer(1.3).timeout
+	respawn()
+	say("Ripreso dall'ultimo riparo", 3.0)
+	_fade(0.0, 0.9)
+
+
+func respawn() -> void:
+	player.hp = 1.0
+	eco.heat = 0.0
+	eco.thump = Vector3.INF
+	var p := safe_spot
+	player.teleport(sector.at(p.x, p.z, 0.1), _safe_yaw)
+	cam.snap(_safe_yaw)
+	worm.place(worm._roam(), 0.0)
+	# Il mezzo torna accanto al riparo: nessun blocco se era rimasto lontano o rovesciato.
+	if rover.global_position.distance_to(p) > 45.0 or not rover.upright():
+		rover.place(_park(p), _safe_yaw)
+
+
+func _park(p: Vector3) -> Vector3:
+	for r: float in [7.0, 11.0, 15.0, 20.0, 26.0]:
+		for i in 12:
+			var a := i * TAU / 12.0
+			var q := p + Vector3(cos(a), 0, sin(a)) * r
+			if sector.normal(q.x, q.z, 2.0).y > 0.93 and _clear(q, 2.1):
+				return sector.at(q.x, q.z, 0.4)
+	return sector.at(p.x + 6.0, p.z, 0.4)
+
+
+func _clear(p: Vector3, r: float) -> bool:
+	var q := PhysicsShapeQueryParameters3D.new()
+	var s := SphereShape3D.new()
+	s.radius = r
+	q.shape = s
+	q.transform.origin = sector.at(p.x, p.z, r + 0.35)
+	q.collision_mask = 1 | 16
+	return get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
+
+
+func _fade(a: float, s: float) -> void:
+	create_tween().tween_property(_black, "color:a", a, s)
+
+
+func _physics_process(dt: float) -> void:
+	if not ready_done:
+		return
+	_calm += dt
+	if _calm > 7.0:
+		player.hp = minf(1.0, player.hp + 0.05 * dt)
+	if eco.on_rock and player.state == Narem.S.FOOT and player.is_on_floor() and player.speed < 5.0:
+		safe_spot = player.global_position
+		_safe_yaw = player.rotation.y
 
 
 func near_rover() -> bool:
@@ -224,6 +336,8 @@ func interact() -> void:
 				say("Nessuno spazio per scendere: sposta il mezzo")
 		Narem.S.ENTERING:
 			player.cancel()
+		Narem.S.RIDING:
+			player.dismount()
 		Narem.S.FOOT:
 			if near_rover():
 				if player.can_enter(rover):

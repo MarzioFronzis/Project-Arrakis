@@ -21,7 +21,8 @@ func phys(n: int) -> void:
 
 
 func _run() -> void:
-	box.worm.wait = 1e9
+	box.worm.enabled = false
+	box.god = true
 	if box.args.has("bench"):
 		await _bench()
 	else:
@@ -165,19 +166,16 @@ func _suite() -> void:
 		await phys(3)
 	check("tre luci", true)
 	pl.teleport(box.sector.at(-8, 20, 0.05), PI)
-	box.worm.call_pass()
+	box.worm.stage(Vector3(80, 0, 62), -PI / 2, -0.5, 26.0)
 	await phys(5)
-	Engine.time_scale = 8.0
 	var mx := 0.0
 	var fell := false
-	for i in 1500:
+	for i in 480:
 		await get_tree().physics_frame
-		if not box.worm.active:
-			break
-		mx = maxf(mx, box.worm.point(box.worm.head).y - box.worm.ground(box.worm.point(box.worm.head)))
+		mx = maxf(mx, box.worm.skin(20.0, 0.0).y - box.worm.ground(box.worm.point(20.0)))
 		fell = fell or pl.global_position.y < box.sector.height(pl.global_position.x, pl.global_position.z) - 1.0
-	Engine.time_scale = 1.0
-	check("passaggio del verme", not box.worm.active and mx > 0.0 and not fell, "emersione max %.1f m" % mx)
+	box.worm.unstage()
+	check("passaggio del verme", box.worm.pos.x < 80.0 and mx > 0.0 and not fell, "emersione max %.1f m" % mx)
 	# Il contatore statico esiste solo nelle build di debug.
 	if OS.is_debug_build():
 		check("memoria", OS.get_static_memory_usage() < 900e6, "%.0f MB statici" % (OS.get_static_memory_usage() / 1e6))
@@ -198,9 +196,7 @@ func _bench() -> void:
 			box.cam.snap(box.rover.rotation.y)
 		if s == "verme":
 			pl.teleport(box.sector.at(-8, 20, 0.05), PI)
-			box.worm.active = true
-			box.worm.visible = true
-			box.worm.head = 230.0
+			box.worm.stage(Vector3(30, 0, 62), -PI / 2, -1.0, 4.0)
 		if s != "verme":
 			Input.action_press("forward")
 		for i in 30:
@@ -214,8 +210,9 @@ func _bench() -> void:
 			a.append((n - t) / 1000.0)
 			t = n
 		_release()
-		box.worm.active = false
-		box.worm.visible = false
+		if s == "verme":
+			box.worm.unstage()
+			box.worm.enabled = false
 		if pl.driving:
 			box.rover.speed = 0.0
 		a.sort()

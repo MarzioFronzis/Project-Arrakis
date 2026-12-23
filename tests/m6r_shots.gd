@@ -51,7 +51,7 @@ func _run() -> void:
 	var tag: String = box.args.get("tag", "w")
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://test-results/m6r"))
 	box._hud.visible = false
-	box.worm.wait = 1e9
+	box.worm.enabled = false
 	cam.current = true
 	if box.args.has("lod"):
 		get_viewport().mesh_lod_threshold = float(box.args["lod"])
@@ -66,8 +66,7 @@ func _run() -> void:
 		cam.look_at(box.sector.at(v[2][0], v[2][2], v[2][1]))
 		for i in (90 if v[4].begins_with("worm") or v[4] == "storm" else 24):
 			if v[4].begins_with("worm"):
-				box.worm.head += 0.03
-				box.worm.pose()
+				pass
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("res://test-results/m6r/%s_%s.png" % [tag, k])
@@ -80,6 +79,9 @@ func _reset() -> void:
 	if box.player.driving:
 		box.rover.speed = 0.0
 		box.player.teleport(box.rover.global_transform * Vector3(-2.4, 0.4, 0))
+	if box.worm.enabled:
+		box.worm.unstage()
+	box.worm.enabled = false
 	box.worm.visible = false
 	for m in box.sector.sand:
 		m.set_shader_parameter("trail_n", 0)
@@ -120,12 +122,10 @@ func _prepare(p: String) -> void:
 			for i in 125:
 				await get_tree().physics_frame
 		"worm":
-			box.worm.visible = true
-			box.worm.head = 330.0
+			box.worm.stage(Vector3(-20, 0, 62), -PI / 2, 1.0, 1.0)
 			pl.teleport(box.sector.at(-4, 35, 0.05), PI)
 		"worm2":
-			box.worm.visible = true
-			box.worm.head = 300.0
+			box.worm.stage(Vector3(10, 0, 62), -PI / 2, 2.0, 1.0)
 			pl.teleport(box.sector.at(24, 46, 0.05), PI)
 		"storm":
 			pl.teleport(box.sector.at(2, 0, 0.05), deg_to_rad(120))

@@ -5,7 +5,18 @@ $ps = foreach ($r in $(if ($Sheet) { @() } else { $Runs })) {
     $p = Start-Process .\.tools\godot\Godot_v4.8-stable_win64_console.exe -ArgumentList (@('--path', '.', '--rendering-method', 'mobile', '--resolution', $Res, '--write-movie', ".tools/work/film/$($k[0]).avi", '--fixed-fps', $Fps, 'res://scenes/m6r/sandbox.tscn', '--') + $k[1].Split(' ')) -NoNewWindow -PassThru -RedirectStandardOutput ".tools\work\$($k[0]).log" -RedirectStandardError ".tools\work\$($k[0]).err"
     $null = $p.Handle; $p
 }
-foreach ($p in $ps) { if (-not $p.WaitForExit(240000)) { Stop-Process -Id $p.Id; "TIMEOUT $($p.Id)" } }
+$names = @($Runs | ForEach-Object { $_.Split('|')[0] }); $t = [Diagnostics.Stopwatch]::StartNew(); $j = 0
+foreach ($p in $ps) {
+    $s = $names[$j++]
+    while (-not $p.WaitForExit(300)) {
+        $broken = Select-String -Path ".tools\work\$s.err" -Pattern 'Parse Error|Compile Error|Compilation failed' -Quiet
+        if ($broken -or $t.Elapsed.TotalSeconds -gt 200) {
+            Get-CimInstance Win32_Process -Filter "ParentProcessId=$($p.Id)" | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
+            Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+            $(if ($broken) { "NON COMPILA $s" } else { "TIMEOUT $s" })
+        }
+    }
+}
 $py = '.\.tools\venv\Scripts\python.exe'
 foreach ($r in $Runs) {
     $name = $r.Split('|')[0]

@@ -44,7 +44,7 @@ func _process(_dt: float) -> void:
 
 func _run() -> void:
 	box._hint.visible = false
-	box.worm.wait = 1e9
+	box.worm.enabled = false
 	var c := box.cam
 	var part: String = box.args.get("part", "")
 	if part in ["", "loco"]:

@@ -229,12 +229,16 @@ def bake(pairs, size, out, name, ext=.012, ao=12, ao_dist=.35, ao_all=True):
             route(m, route_to)
         node.image = imgs[k]
         S.cycles.samples = spp
+        # Solo l'occlusione ha bisogno di vedere le parti vicine: altrove la scena resta minima.
+        for h, _ in pairs:
+            h.hide_render = k != "ao"
         for h, l in pairs:
-            l.hide_render = False
+            h.hide_render = l.hide_render = False
             act(h, l)
             e = l.get("ext", ext)
             bpy.ops.object.bake(type=kind, cage_extrusion=e, max_ray_distance=e * 2.4, use_selected_to_active=True, use_clear=False, margin=10)
             l.hide_render = True
+            h.hide_render = k != "ao"
         print("BAKE", k, flush=True)
     for m in mats:
         route(m, "bsdf")

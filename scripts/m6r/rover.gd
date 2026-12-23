@@ -202,6 +202,17 @@ func wheel_grips() -> Dictionary:
 	return o
 
 
+## Colpo del verme: il mezzo salta e si gira, chi guida resta a bordo.
+func toss(dir: Vector3) -> void:
+	shove = Vector3(dir.x, 0, dir.z) * 9.0 + Vector3.UP * 7.5
+	speed *= 0.3
+	_spin_v = 2.4 * (1.0 if randf() < 0.5 else -1.0)
+	_pitch_v -= 3.0
+
+
+var _spin_v := 0.0
+
+
 func place(p: Vector3, yaw: float) -> void:
 	global_position = p
 	rotation = Vector3(0, yaw, 0)
@@ -234,6 +245,8 @@ func _physics_process(dt: float) -> void:
 	steer = move_toward(steer, st, (2.6 if absf(st) > 0.05 else 4.0) * dt)
 	var sp := absf(speed)
 	rotation.y += steer * lerpf(1.35, 0.72, clampf(sp / MAX, 0, 1)) * clampf(sp / 5.0, 0, 1) * signf(speed) * dt * (1.0 if ground else 0.2)
+	rotation.y += _spin_v * dt
+	_spin_v = move_toward(_spin_v, 0.0, 2.6 * dt)
 	_lat = lerpf(_lat, steer * sp * 0.20 * (1.6 if brake else 1.0) * signf(speed), 1.0 - exp(-2.6 * dt))
 	var v := -global_basis.z * speed + global_basis.x * _lat
 	velocity = Vector3(v.x + shove.x, velocity.y - GRAVITY * dt if not ground else -1.0 + shove.y, v.z + shove.z)
