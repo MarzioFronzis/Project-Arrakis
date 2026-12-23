@@ -17,7 +17,7 @@ Apri `builds\Windows\ProjectArrakis.exe`, tenendo `ProjectArrakis.pck` nella ste
 - **Mezzo:** guida arcade, aderenza diversa su sabbia e roccia, ribaltamento e reset.
 - **Verme:** reazione alle vibrazioni, ricerca, avvicinamento sotto la sabbia, emersione, inseguimento, attacco con preavviso, ritiro.
 - **Cavalcata:** segnalatore, aggancio al fianco, sterzo e andatura liberi, stabilità, presa, discesa, caduta con ripristino.
-- **Storia:** capitolo I in 21 passi, 45 battute doppiate in italiano e inglese, due cinematiche in-engine saltabili, nave e titolo durante la cavalcata, esplorazione libera finale.
+- **Storia:** capitolo I in 22 passi, 45 battute doppiate in italiano e inglese, due cinematiche in-engine saltabili, nave e titolo durante la cavalcata, esplorazione libera finale.
 - **Sistema:** salvataggi atomici con backup, menu, pausa, mappa, bussola, sottotitoli scalabili, tre preset grafici, rimappatura di tastiera e controller.
 
 ## Ambiente
