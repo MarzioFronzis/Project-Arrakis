@@ -26,3 +26,7 @@ __pycache__/
 Thumbs.db
 .vscode/
 # Version project.godot, export_presets.cfg without secrets, .uid and import settings.
+
+# Toolchain locale (Godot, template, TTS)
+/.tools/
+*.err.log
