@@ -1,0 +1,27 @@
+{
+  "chapter": "I",
+  "steps": [
+    {"id": "wake", "objective": "", "target": ""},
+    {"id": "tessa", "objective": "obj_tessa", "target": "tessa", "checkpoint": true},
+    {"id": "water", "objective": "obj_water", "target": "cistern"},
+    {"id": "deliver", "objective": "obj_deliver", "target": "deliver"},
+    {"id": "car", "objective": "obj_car", "target": "vehicle", "checkpoint": true},
+    {"id": "crest1", "objective": "obj_crest1", "target": "crest1"},
+    {"id": "crest2", "objective": "obj_crest2", "target": "crest2", "checkpoint": true},
+    {"id": "crest3", "objective": "obj_crest3", "target": "crest3", "checkpoint": true},
+    {"id": "signaler", "objective": "obj_signaler", "target": "parts", "checkpoint": true},
+    {"id": "flee", "objective": "obj_flee", "target": "pass", "checkpoint": true},
+    {"id": "iram", "objective": "obj_iram", "target": "iram", "checkpoint": true},
+    {"id": "observe_place", "objective": "obj_observe_place", "target": "call", "checkpoint": true},
+    {"id": "observe", "objective": "obj_observe", "target": ""},
+    {"id": "iram2", "objective": "obj_iram2", "target": "iram", "checkpoint": true},
+    {"id": "call_place", "objective": "obj_call", "target": "call", "checkpoint": true},
+    {"id": "mount", "objective": "obj_mount", "target": ""},
+    {"id": "ride1", "objective": "obj_ride", "target": "gate"},
+    {"id": "ride2", "objective": "obj_ride", "target": "gate", "checkpoint": true},
+    {"id": "ride3", "objective": "obj_ride", "target": "gate", "checkpoint": true},
+    {"id": "arrive", "objective": "obj_arrive", "target": "threshold", "checkpoint": true},
+    {"id": "epilogue", "objective": "", "target": ""},
+    {"id": "free", "objective": "obj_free", "target": "", "checkpoint": true}
+  ]
+}
