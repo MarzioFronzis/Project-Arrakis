@@ -394,7 +394,7 @@ func _objective() -> void:
 func _ambient() -> void:
 	var p: Vector3 = box.player.global_position
 	var once := func(f: String, seq: String) -> void:
-		if not flags.has(f) and _queue.is_empty() and _line_t <= 0.0:
+		if not flags.has(f):
 			flags[f] = true
 			play(seq)
 	if step.id == "c2_reach":
@@ -457,7 +457,7 @@ func current() -> String:
 
 func prompt() -> String:
 	var k := current()
-	if k == "":
+	if k == "" or talking():
 		return ""
 	var s: Dictionary = _spots[k]
 	return "%s  %s%s" % [Settings.hint("interact"), Loc.t(s.label), " · " + String(box.life.people[s.who].id).capitalize() if s.has("who") else ""]
@@ -589,7 +589,7 @@ func _signaler(dt: float) -> void:
 	if on:
 		y = 0.10 * smoothstep(0.0, 0.7, u) * (1.0 - smoothstep(0.80, 0.86, u))
 	_hammer.position.y = lerpf(_hammer.position.y, y, 1.0 - exp(-30.0 * dt))
-	if on and u < 0.86 and u + dt / 1.15 >= 0.86 and box.get("sound"):
+	if on and u < 0.86 and u + dt / 1.15 >= 0.86 and box.sound:
 		box.sound.thump(_sig.global_position)
 	if _sig_t <= 0.0 and box.eco.thump != Vector3.INF and box.worm.slow <= 0.0:
 		box.eco.thump = Vector3.INF
@@ -678,9 +678,16 @@ func _film(shots: Array) -> void:
 	for s: Array in shots:
 		if s[7] != "":
 			play(s[7])
+		# L'inquadratura attende la fine della battuta: mai una voce tagliata dal montaggio.
+		var dur: float = s[6]
+		var say := 0.0
+		for id: String in _queue:
+			var v := voice(id)
+			say += v.get_length() + 0.65 if v else 0.0
+		dur = maxf(dur, say + 0.5)
 		var t := 0.0
-		while t < s[6] and not _skip:
-			var u := smoothstep(0.0, 1.0, t / s[6])
+		while t < dur and not _skip:
+			var u := smoothstep(0.0, 1.0, t / dur)
 			_cam.fov = lerpf(s[4], s[5], u)
 			var p: Vector3 = (s[0] as Vector3).lerp(s[1], u)
 			# Respiro minimo della mano: mai un binario perfetto.

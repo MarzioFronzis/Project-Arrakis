@@ -13,7 +13,7 @@ var worm: Creature
 var eco: Ecology
 var life: Life
 var chapter: Chapter
-var sound: Node
+var sound: M6RSound
 var _menu: Control
 var weather := "day"
 var god := false                           # prove: danni disattivati
@@ -85,8 +85,11 @@ func _ready() -> void:
 	cam.snap(deg_to_rad(-160))
 	_hint.text = HELP
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if not DisplayServer.get_name() == "headless" else Input.MOUSE_MODE_VISIBLE
+	sound = M6RSound.new()
+	sound.box = self
+	add_child(sound)
 	ready_done = true
-	if args.has("chapter") or not auto or (args.has("qa") and _qa_file() == "b2"):
+	if args.has("chapter") or not auto or (args.has("qa") and _qa_file() in ["b2", "c1"]):
 		chapter = Chapter.new()
 		chapter.box = self
 		if auto or args.has("chapter"):
@@ -104,7 +107,7 @@ func _ready() -> void:
 
 func _qa_file() -> String:
 	var q: String = args["qa"]
-	return "b0" if q in ["gait", "rover", "run10", "edge"] else ("b1" if q.begins_with("eco") or q in ["ride", "fauna", "npc"] else "b2")
+	return "b0" if q in ["gait", "rover", "run10", "edge"] else ("b1" if q.begins_with("eco") or q in ["ride", "fauna", "npc"] else ("c1" if q == "snd" else "b2"))
 
 
 func _inputs() -> void:

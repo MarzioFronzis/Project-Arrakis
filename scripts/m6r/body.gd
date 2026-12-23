@@ -52,6 +52,8 @@ var _bt := 1.0
 var _timer := 0.0
 var _last: Array[Quaternion] = []
 var _lhip := Vector3.ZERO
+signal stepped(side: String, pos: Vector3)
+
 var _lock := {"L": Vector3.ZERO, "R": Vector3.ZERO}
 var _lw := {"L": 0.0, "R": 0.0}
 var _held := {"L": false, "R": false}
@@ -344,9 +346,15 @@ func _legs(dt: float) -> void:
 		var w: Vector3 = sk.global_transform * (foot[s] as Transform3D).origin
 		var lift: float = maxf(w.y - global_position.y - ANKLE, -0.04)
 		var con := plant > 0.5 and mode != "free" and at(frame, 6 if s == "L" else 7) > 0.5
+		# Dopo un riposizionamento l'appoggio vecchio non vale piu': altrimenti la gamba si ripiega per inseguirlo.
+		if Vector2(w.x - _lock[s].x, w.z - _lock[s].z).length() > 0.8:
+			_lock[s] = w
+			_lw[s] = 0.0
+			_held[s] = false
 		# In appoggio il piede resta dove ha toccato; si libera se il corpo si allontana troppo.
 		if con and not _held[s]:
 			_held[s] = true
+			stepped.emit(s, w)
 			_lock[s] = w + (_lock[s] - w) * _lw[s]
 		elif not con and _held[s]:
 			_held[s] = false

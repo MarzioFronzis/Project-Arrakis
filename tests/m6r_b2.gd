@@ -61,6 +61,9 @@ func go(path: Array, run := false, near := 3.0, sec := 120.0, stop := Callable()
 				stuck = 0.0
 			last = p
 	release()
+	for c in box.player.get_slide_collision_count():
+		var k := box.player.get_slide_collision(c)
+		print("   tocca %s %s normale %s a %s" % [k.get_collider(), (k.get_collider() as Node).get_parent(), k.get_normal(), k.get_position()])
 	print("  percorso interrotto: tappa %d %s, posizione %s, stato %d, vel %.1f" % [i, path[i], box.player.global_position, box.player.state, box.player.speed])
 	return false
 
@@ -69,16 +72,31 @@ var _grid: AStarGrid2D
 var _held: Array[Vector2i] = []
 
 
+## Volume del corpo appena sopra il suolo: vede anche i sassi bassi che fermano il passo.
+func _free(x: float, z: float) -> bool:
+	var q := PhysicsShapeQueryParameters3D.new()
+	var s := CapsuleShape3D.new()
+	s.radius = 0.5
+	s.height = 1.5
+	q.shape = s
+	q.collision_mask = 1 | 16
+	for o: Vector2 in [Vector2.ZERO, Vector2(0.7, 0), Vector2(-0.7, 0), Vector2(0, 0.7), Vector2(0, -0.7)]:
+		q.transform.origin = box.sector.at(x + o.x, z + o.y, 1.15)
+		if not box.get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty():
+			return false
+	return true
+
+
 ## Percorso fra i massi, come lo vedrebbe una persona: celle di due metri.
 func route(a: Vector3, b: Vector3) -> Array:
 	if _grid == null:
 		_grid = AStarGrid2D.new()
 		_grid.region = Rect2i(-120, -120, 240, 240)
-		_grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+		_grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
 		_grid.update()
 		for x in range(-120, 120):
 			for z in range(-120, 120):
-				if box.sector.normal(x * 2, z * 2, 1.0).y < 0.76 or not box._clear(Vector3(x * 2, 0, z * 2), 0.55):
+				if box.sector.normal(x * 2, z * 2, 1.0).y < 0.76 or not _free(x * 2, z * 2):
 					_grid.set_point_solid(Vector2i(x, z))
 		var big: Array = JSON.parse_string(FileAccess.get_file_as_string("res://assets/m6r/sector/rocks.json"))
 		big.clear()
@@ -334,6 +352,15 @@ func _ch_save() -> void:
 	await phys(200)
 	check("colpito: riparo e passo conservati", ch.step.id == "c3_escape" and box.player.global_position.distance_to(box.sector.at(-73, 176)) < 6.0 and box.player.state == Narem.S.FOOT)
 	check("mezzo vicino dopo la ripresa", box.rover.global_position.distance_to(box.player.global_position) < 46.0, "%.0f m" % box.rover.global_position.distance_to(box.player.global_position))
+	# Ripreso lontano mentre era fermo: le gambe non inseguono l'appoggio vecchio.
+	var worst := 0.0
+	for q: Vector3 in [Vector3(0, 0, 20), Vector3(143, 0, 103), Vector3(-42, 0, -30)]:
+		box.player.teleport(box.sector.at(q.x, q.z, 0.1), 1.0)
+		await phys(200)
+		for b: String in ["foot_L", "foot_R"]:
+			var v: Vector3 = box.player.skeleton.global_transform * box.player.skeleton.get_bone_global_pose(box.player.skeleton.find_bone(b)).origin
+			worst = maxf(worst, v.y - box.sector.height(v.x, v.z))
+	check("piedi a terra dopo ogni ripresa", worst < 0.2, "caviglia al massimo a %.2f m" % worst)
 	# La missione non altera l'ecologia: stessi parametri con e senza capitolo.
 	check("ecologia indipendente", h <= 0.05 and box.worm.state in [Creature.W.ROAM, Creature.W.DIVE])
 
@@ -392,11 +419,12 @@ func _ch_well() -> void:
 	for b: Bug in box.life.bugs:
 		if b.kind == "sferza":
 			b.bit.connect(func(_b: Bug) -> void: hits[0] += 1)
-	await go([Vector3(24, 0, -132)], true, 1.6, 40.0)
-	await walk(Vector3(34, 0, -140), false, 1.6, 60.0)
+	await walk(Vector3(34, 0, -140), false, 1.0, 60.0)
 	p.sneak = true
-	var ok: bool = await walk(Vector3(48, 0, -164), false, 1.4, 230.0) and await walk(Vector3(37.6, 0, -188), false, 1.0, 90.0)
+	var ok: bool = await walk(Vector3(37.6, 0, -188), false, 1.0, 90.0)
 	check("cisterna raggiunta", ok, "morsi %d, vita %.2f" % [hits[0], p.hp])
+	await go([Chapter.WELL], false, 2.7, 6.0)
+	print("  al pozzo: distanza %.2f, dislivello %.2f, vicino %s" % [Vector2(p.global_position.x - 35.0, p.global_position.z + 189.0).length(), p.global_position.y - box.sector.height(35, -189), ch.current()])
 	await press_use()
 	await phys(300)
 	check("acqua attinta", ch.flags.has("well"), "vita %.2f" % p.hp)
