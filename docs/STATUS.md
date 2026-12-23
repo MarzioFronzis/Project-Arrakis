@@ -1,14 +1,14 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-23. Branch `dev/m06`; `main` contiene ancora solo la pre-produzione.
-**Fase: gate M6, in attesa della prova del produttore.** L'espansione oltre la demo è ferma, come da mandato.
+Aggiornato: 2026-12-23. `main` contiene la baseline v0.6 (c9f7392) e il mandato di revisione.
+**Fase: M6 respinta dal produttore, M6R-A da iniziare.** Feedback: grafica e modelli inaccettabili, nessun verme avvistato durante guida, atmosfera, voci, musica e cinematiche inaccettabili; cavalcata non valutata. Vedi [M6R_CREATIVE_REWORK.md](M6R_CREATIVE_REWORK.md). Stop espansione. Le misure e i PASS sotto si riferiscono alla baseline tecnica v0.6, non alla qualità creativa.
 
 ## Avvio rapido
 Apri `builds\Windows\ProjectArrakis.exe`, tenendo `ProjectArrakis.pck` nella stessa cartella. Le build non sono nel repository: da un clone si creano con `tools\godot.ps1 export` (vedi [README](../README.md)).
 
 ## Milestone
 - **Completate:** M0 setup, M1 camminare, M2 guida, M3 minaccia, M4 cavalcata, M5 storia.
-- **Aperta:** M6 demo. Mancano la prova del produttore e l'avvio su Mac.
+- **Respinta:** M6 demo; serve revisione M6R e nuova approvazione. Avvio su Mac non ancora eseguito.
 - **Non iniziate:** M7–M10, da approvare dopo M6.
 
 ## Funzionalità implementate
@@ -88,6 +88,6 @@ Il bot, che conosce la strada e non esita, completa la storia in 11,1 minuti asc
 `tools\godot.ps1` con `import`, `test`, `shots`, `check`, `export`, `bench rapido`; benchmark completo sulla build release con `--qa=bench --cfg=low`.
 
 ## Prossima attività
-1. Prova del produttore: vedi "Manuale produttore" in [TESTING.md](TESTING.md).
-2. Correzioni in base al feedback su guida, cavalcata, atmosfera e voci.
-3. Solo dopo approvazione: M7.
+1. M6R-A: ricostruzione e approvazione della prova artistica compatta.
+2. M6R-B/C: ecologia, attraversamento, cavalcata, audio e cinematiche (vedi mandato M6R).
+3. Solo dopo nuova approvazione M6: M7.
