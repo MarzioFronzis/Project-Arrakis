@@ -48,6 +48,7 @@ func _gait(name: String, run: bool, sneak: bool, want: float) -> void:
 	var sk := pl.skeleton
 	var ids := [sk.find_bone("toe_L"), sk.find_bone("toe_R")]
 	var prev := [Vector3.ZERO, Vector3.ZERO]
+	var prev_h := [1.0, 1.0]
 	var slip := 0.0
 	var time := 0.0
 	var low := []
@@ -66,16 +67,18 @@ func _gait(name: String, run: bool, sneak: bool, want: float) -> void:
 		var s := 0 if h[0] < h[1] else 1
 		low.append(minf(h[0], h[1]))
 		body.append(pl.global_position.y - box.sector.height(pl.global_position.x, pl.global_position.z))
-		if i > 0 and absf(h[0] - h[1]) > 0.03:
+		# Conta solo il piede davvero a terra: nella corsa esiste una fase di volo.
+		if i > 0 and h[s] < 0.045 and prev_h[s] < 0.045:
 			slip += Vector2(p[s].x - prev[s].x, p[s].z - prev[s].z).length()
 			time += dt
 		prev = p
+		prev_h = h
 	_release()
 	pl.sneak = false
 	low.sort()
 	body.sort()
-	var r := slip / maxf(time, 0.001) / maxf(want, 0.1)
-	check("andatura " + name, absf(pl.speed - want) < want * 0.35 and r < 0.30, "vel %.2f  slittamento %.0f%%  punta-suolo med %.3f max %.3f  corpo-suolo med %.3f max %.3f" % [pl.speed, r * 100, low[100], low[199], body[100], body[199]])
+	var r := (slip / time if time > 0.2 else INF) / maxf(want, 0.1)
+	check("andatura " + name, absf(pl.speed - want) < want * 0.35 and r < 0.30, "vel %.2f  slittamento %.0f%% su %.1f s  punta-suolo med %.3f max %.3f  corpo-suolo med %.3f max %.3f" % [pl.speed, r * 100, time, low[100], low[199], body[100], body[199]])
 
 
 func _suite() -> void:
@@ -119,8 +122,8 @@ func _suite() -> void:
 	pl.teleport(rv.global_position + rv.global_basis.x * 2.2 + Vector3.UP * 0.5)
 	await phys(20)
 	box.interact()
-	await phys(5)
-	check("sale sul mezzo", pl.driving)
+	await phys(420)
+	check("sale sul mezzo", pl.state == Narem.S.DRIVING)
 	rv.place(box.sector.at(-6, -14, 0.3), deg_to_rad(-128))
 	Input.action_press("forward")
 	var gap := 0.0
@@ -155,8 +158,8 @@ func _suite() -> void:
 	await phys(120)
 	_release()
 	box.interact()
-	await phys(10)
-	check("scende dal mezzo", not pl.driving and pl.global_position.y > box.sector.height(pl.global_position.x, pl.global_position.z) - 0.3)
+	await phys(200)
+	check("scende dal mezzo", pl.state == Narem.S.FOOT and pl.global_position.y > box.sector.height(pl.global_position.x, pl.global_position.z) - 0.3)
 	for k in ["sunset", "storm", "day"]:
 		box.set_light(k)
 		await phys(3)
@@ -191,7 +194,7 @@ func _bench() -> void:
 		box.cam.snap(PI if s != "tempesta" else 0.0)
 		if s == "guida":
 			box.rover.place(box.sector.at(-6, -14, 0.3), deg_to_rad(-128))
-			box.rover.enter(pl)
+			pl.put_in(box.rover)
 			box.cam.snap(box.rover.rotation.y)
 		if s == "verme":
 			pl.teleport(box.sector.at(-8, 20, 0.05), PI)
@@ -215,6 +218,5 @@ func _bench() -> void:
 		box.worm.visible = false
 		if pl.driving:
 			box.rover.speed = 0.0
-			box.rover.exit()
 		a.sort()
 		print("BENCH %s %s %s media %.1f ms  p50 %.1f  p95 %.1f  p99 %.1f  VRAM %.0f MB" % [ProjectSettings.get_setting_with_override("rendering/renderer/rendering_method") if RenderingServer.get_current_rendering_method() == "" else RenderingServer.get_current_rendering_method(), get_viewport().size, s, 10000.0 / a.size(), a[a.size() / 2], a[int(a.size() * 0.95)], a[int(a.size() * 0.99)], RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1e6])

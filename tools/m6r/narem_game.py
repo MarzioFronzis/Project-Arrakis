@@ -102,6 +102,10 @@ for s, n in ((1, "L"), (-1, "R")):
               "thigh_" + n: ((.095 * s, .0, .90), (.135 * s, .005, .485), "hips"), "shin_" + n: ((.135 * s, .005, .485), (.172 * s, .055, .085), "thigh_" + n),
               "foot_" + n: ((.172 * s, .055, .085), (.200 * s, -.065, .015), "shin_" + n), "toe_" + n: ((.200 * s, -.065, .015), (.215 * s, -.13, .012), "foot_" + n),
               "skf_" + n: ((.10 * s, -.10, 1.0), (.13 * s, -.15, .52), "hips"), "skb_" + n: ((.10 * s, .11, 1.0), (.13 * s, .18, .52), "hips")})
+for n in "LR":
+    a, b = Vector(J["hand_" + n][0]), Vector(J["hand_" + n][1])
+    u = (b - a).normalized()
+    J.update({"fing1_" + n: (tuple(a + u * .098), tuple(a + u * .140), "hand_" + n), "fing2_" + n: (tuple(a + u * .140), tuple(a + u * .190), "fing1_" + n)})
 ORDER = []
 
 
@@ -215,6 +219,18 @@ for l in lows:
             for q in ("fore_", "hand_"):
                 W["clav_" + s] += W[q + s]
                 W[q + s] = W[q + s] * 0
+    if n.startswith("glove"):
+        # Dita: due falangi oltre le nocche, pollice escluso (sta di lato, prima delle nocche).
+        s = n[-1]
+        a, b = np.array(J["hand_" + s][0]), np.array(J["hand_" + s][1])
+        u = (b - a) / np.linalg.norm(b - a)
+        t = (p - a) @ u
+        thumb = (np.abs(p[:, 0] - (a[0] + u[0] * t)) > .026) & (t < .125)
+        f1 = sm(.088, .108, t) * ~thumb
+        f2 = sm(.130, .150, t) * ~thumb
+        h = W["hand_" + s]
+        W["fing1_" + s], W["fing2_" + s] = h * f1 * (1 - f2), h * f1 * f2
+        W["hand_" + s] = h * (1 - f1)
     for g in list(l.vertex_groups):
         l.vertex_groups.remove(g)
     tot = sum(W.values())

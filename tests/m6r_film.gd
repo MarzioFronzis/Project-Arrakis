@@ -46,6 +46,7 @@ func _run() -> void:
 	await secs(0.3)
 	box.interact()
 	c._idle = 5.0
+	await secs(4.5)
 	Input.action_press("forward")
 	await secs(4.0)
 	Input.action_press("left")

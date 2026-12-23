@@ -13,6 +13,8 @@ var _shake := 0.0
 var _idle := 0.0
 var _t := 0.0
 var _kick := 0.0
+var _mix := 0.0                            # 0 a piedi, 1 sul mezzo
+var _pull := 1.0
 var _shape := SphereShape3D.new()
 
 
@@ -33,11 +35,18 @@ func shake(a: float) -> void:
 func snap(y: float) -> void:
 	yaw = y
 	pitch = -0.12
+	_mix = 1.0 if _aboard() else 0.0
+	_pull = 1.0
 	_focus = _target()
 
 
 func _target() -> Vector3:
-	return box.rover.get_global_transform_interpolated().origin if box.player.driving else box.player.get_global_transform_interpolated().origin
+	var a: Vector3 = box.player.get_global_transform_interpolated().origin
+	return a.lerp(box.rover.get_global_transform_interpolated().origin, smoothstep(0.0, 1.0, _mix)) if _mix > 0.0 else a
+
+
+func _aboard() -> bool:
+	return box.player.state == Narem.S.DRIVING or (box.player.state == Narem.S.ENTERING and box.rover.occupied)
 
 
 func _unhandled_input(e: InputEvent) -> void:
@@ -57,7 +66,8 @@ func _process(dt: float) -> void:
 	if j.length() > 0.05:
 		_look(-j.x * 2.4 * dt, -j.y * 1.7 * dt)
 	_idle += dt
-	var dr: bool = box.player.driving
+	_mix = move_toward(_mix, 1.0 if _aboard() else 0.0, dt / 1.5)
+	var dr := _aboard()
 	var sp: float = absf(box.rover.speed) if dr else 0.0
 	if dr and _idle > 1.2 and sp > 2.0:
 		yaw = lerp_angle(yaw, box.rover.rotation.y, 1.0 - exp(-2.0 * dt))
@@ -67,14 +77,23 @@ func _process(dt: float) -> void:
 	var tg := _target()
 	_focus = tg if _focus.distance_to(tg) > 20.0 else Vector3(tg.x, lerpf(_focus.y, tg.y, 1.0 - exp(-14.0 * dt)), tg.z)
 	var b := Basis.from_euler(Vector3(pitch, yaw, 0))
-	var pivot := _focus + Vector3.UP * _h + (b.x * 0.35 if not dr else Vector3.ZERO)
+	var pivot := _focus + Vector3.UP * _h + b.x * 0.35 * (1.0 - _mix)
 	var q := PhysicsShapeQueryParameters3D.new()
 	q.shape = _shape
+	q.collision_mask = 1 | 8 | (0 if box.player.driving else 32)
+	var sp3 := get_world_3d().direct_space_state
+	# Prima lo scarto della spalla, poi il braccio: il perno stesso non deve finire in un muro.
+	var core := _focus + Vector3.UP * _h
+	q.transform = Transform3D(Basis.IDENTITY, core)
+	q.motion = pivot - core
+	pivot = core + (pivot - core) * sp3.cast_motion(q)[0]
 	q.transform = Transform3D(Basis.IDENTITY, pivot)
 	q.motion = b.z * _dist
-	q.collision_mask = 1
-	var hit := get_world_3d().direct_space_state.cast_motion(q)
-	var p := pivot + b.z * _dist * clampf(hit[0], 0.08, 1.0)
+	var hit: float = sp3.cast_motion(q)[0]
+	_pull = hit if hit < _pull else lerpf(_pull, hit, 1.0 - exp(-3.5 * dt))
+	var p := pivot + b.z * _dist * maxf(_pull, 0.03)
+	# Troppo vicina: il corpo lascia libera la vista invece di essere attraversato.
+	box.player.body.visible = p.distance_to(core) > 0.62
 	p.y = maxf(p.y, box.sector.height(p.x, p.z) + 0.3)
 	global_transform = Transform3D(b, p)
 	_shake = maxf(0.0, _shake - dt * 0.9)

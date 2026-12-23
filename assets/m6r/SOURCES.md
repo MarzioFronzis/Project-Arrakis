@@ -27,6 +27,10 @@ Consultate e scaricate il 2026-12-23. Nessun asset proviene da film o giochi. Gl
 
 **Blender Studio, Human Base Meshes v1.4.1**, CC0 (https://www.blender.org/download/demo-files/): sola anatomia di partenza di Narem, visibile soprattutto nelle mani.
 
+**CMU Graphics Lab Motion Capture Database** (http://mocap.cs.cmu.edu), conversione BVH di Bruce Hahne: riprese di movimento umano, uso libero anche commerciale. `narem/motion.bin` ne contiene una versione riadattata allo scheletro di Narem con `motion.py`. Riprese: 02_01, 02_03, 09_01, 104_06, 13_35, 13_39, 16_05, 16_08, 16_11, 16_12, 16_15, 16_16, 16_17, 16_18, 16_19, 16_20, 16_21, 16_33, 16_34, 16_35, 16_36, 16_37, 16_38, 16_39, 16_40, 16_41, 16_42, 16_43, 16_44, 16_48, 16_49, 16_51, 16_53, 16_55, 16_57, 35_01, 38_04, 40_10, 62_01, 69_13, 69_16, 69_18, 69_73, 75_01, 77_01, 77_30, 77_32, 77_34, 79_38, 80_08, 82_02, 82_08, 86_09.
+
+> The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
+
 ## Lavoro originale del progetto
 
 | Percorso | Generatore |

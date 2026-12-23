@@ -12,6 +12,8 @@ var rover: Rover
 var worm: Creature
 var cam: OrbitCam
 var args := {}
+var limit := 236.0
+var auto := false
 var ready_done := false
 var _storm: Array[CPUParticles3D] = []
 var _hud: CanvasLayer
@@ -19,13 +21,16 @@ var _hint: Label
 var _prompt: Label
 var _pause: Control
 var _hint_t := 16.0
+var _msg := ""
+var _msg_t := 0.0
 
 
 func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		var kv := a.trim_prefix("--").split("=")
 		args[kv[0]] = kv[1] if kv.size() > 1 else "1"
-	if args.has("shots") or args.has("suite") or args.has("bench") or args.has("film"):
+	auto = ["shots", "suite", "bench", "film", "qa"].any(func(k: String) -> bool: return args.has(k))
+	if auto:
 		Settings.persist = false
 	_inputs()
 	_build_hud()
@@ -62,9 +67,9 @@ func _ready() -> void:
 	_hint.text = HELP
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if not DisplayServer.get_name() == "headless" else Input.MOUSE_MODE_VISIBLE
 	ready_done = true
-	if args.has("shots") or args.has("suite") or args.has("bench") or args.has("film"):
+	if auto:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-		var s: Node = load("res://tests/m6r_%s.gd" % ("shots" if args.has("shots") else ("film" if args.has("film") else "tests"))).new()
+		var s: Node = load("res://tests/m6r_%s.gd" % ("b0" if args.has("qa") else "shots" if args.has("shots") else (("film" if args["film"] == "1" else "film_" + String(args["film"])) if args.has("film") else "tests"))).new()
 		s.set("box", self)
 		add_child(s)
 
@@ -83,6 +88,11 @@ func _inputs() -> void:
 
 func controls_free() -> bool:
 	return ready_done and not get_tree().paused
+
+
+func say(t: String, s := 2.5) -> void:
+	_msg = t
+	_msg_t = s
 
 
 func quality(q: String) -> void:
@@ -167,7 +177,7 @@ func _full() -> void:
 func _home() -> void:
 	if player.driving:
 		rover.speed = 0.0
-		rover.exit()
+		rover.occupied = false
 	rover.place(sector.at(-24, -30, 0.3), deg_to_rad(-150))
 	player.teleport(sector.at(START.x, START.z, 0.1), PI)
 	toggle_pause()
@@ -202,26 +212,36 @@ func _unhandled_input(e: InputEvent) -> void:
 
 
 func near_rover() -> bool:
-	return not player.driving and player.global_position.distance_to(rover.global_position) < 3.4
+	return player.state == Narem.S.FOOT and player.global_position.distance_to(rover.global_position) < 3.6
 
 
 func interact() -> void:
-	if player.driving:
-		rover.exit()
-	elif near_rover():
-		rover.enter(player)
-		cam.snap(rover.rotation.y)
+	match player.state:
+		Narem.S.DRIVING:
+			if absf(rover.speed) > 1.2:
+				say("Ferma il mezzo prima di scendere")
+			elif not player.leave():
+				say("Nessuno spazio per scendere: sposta il mezzo")
+		Narem.S.ENTERING:
+			player.cancel()
+		Narem.S.FOOT:
+			if near_rover():
+				if player.can_enter(rover):
+					player.enter(rover)
+				else:
+					say("Da qui non si riesce a salire")
 
 
 func _notification(w: int) -> void:
-	if w == NOTIFICATION_APPLICATION_FOCUS_OUT and ready_done and not get_tree().paused and not (args.has("shots") or args.has("suite") or args.has("bench") or args.has("film")):
+	if w == NOTIFICATION_APPLICATION_FOCUS_OUT and ready_done and not get_tree().paused and not auto:
 		toggle_pause()
 
 
 func _process(dt: float) -> void:
 	if not ready_done:
 		return
-	_prompt.text = "E  Sali sul mezzo" if near_rover() else ""
+	_msg_t -= dt
+	_prompt.text = _msg if _msg_t > 0.0 else ("E  Sali sul mezzo" if near_rover() else "")
 	_hint_t -= dt
 	if _hint_t < 0.0:
 		_hint.modulate.a = move_toward(_hint.modulate.a, 0.0, dt)

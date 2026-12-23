@@ -19,6 +19,7 @@ var _rest: Array[Transform3D] = []
 var _mesh: MeshInstance3D
 var _dust: Array[CPUParticles3D] = []
 var _dir := 1
+var _prox: Array[AnimatableBody3D] = []
 
 
 func _ready() -> void:
@@ -45,6 +46,34 @@ func _ready() -> void:
 		add_child(d)
 		_dust.append(d)
 	visible = false
+	# Sagome solide lungo la schiena, attive soltanto dove il corpo emerge.
+	for i in 20:
+		var b := AnimatableBody3D.new()
+		b.sync_to_physics = false
+		b.collision_layer = 0
+		b.collision_mask = 0
+		b.top_level = true
+		var c := CollisionShape3D.new()
+		var s := CapsuleShape3D.new()
+		s.radius = 4.6
+		s.height = 12.0
+		c.shape = s
+		c.rotation.x = PI / 2
+		b.add_child(c)
+		add_child(b)
+		_prox.append(b)
+
+
+func _physics_process(_dt: float) -> void:
+	for i in _prox.size():
+		var d := head - (i * 2 + 1) * STEP
+		var on := active and profile(d) > -5.2
+		_prox[i].collision_layer = 8 if on else 0
+		if on:
+			var p := point(d)
+			_prox[i].global_transform = Transform3D(Basis.looking_at(point(d + 3.0) - p), p)
+	if active:
+		_push(box.rover if box.player.state == Narem.S.DRIVING else box.player)
 
 
 func _route() -> void:
@@ -154,12 +183,10 @@ func pose() -> void:
 		near = minf(near, point(head - i * STEP).distance_to(cp))
 	if active:
 		box.cam.shake(clampf(0.42 - near / 220.0, 0.0, 0.38))
-	_push(box.player)
 
 
 ## Chi si trova sul percorso viene scostato, senza danni: in questa prova non c'e' combattimento.
-func _push(p: Node3D) -> void:
-	var o: Node3D = box.rover if box.player.driving else p
+func _push(o: Node3D) -> void:
 	for i in range(0, 40, 2):
 		var d := head - i * STEP
 		if profile(d) < -6.0:
@@ -167,4 +194,6 @@ func _push(p: Node3D) -> void:
 		var b := point(d)
 		var k := Vector3(o.global_position.x - b.x, 0, o.global_position.z - b.z)
 		if k.length() < 8.0 and absf(o.global_position.y - b.y) < 9.0:
-			o.global_position += k.normalized() * (8.0 - k.length()) * 0.5
+			# Spinta come velocita': la risolve move_and_slide contro terreno e ostacoli.
+			o.shove = k.normalized() * minf((8.0 - k.length()) * 5.0, 14.0)
+			return

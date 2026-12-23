@@ -8,11 +8,18 @@ const GRAVITY := 20.0
 const TRACK := 1.06
 const BASE := 1.52
 const RADIUS := 0.575
+const WHEEL := Vector3(0, 1.13, -0.235)
 
 var box: Node
 var driver: Narem
 var speed := 0.0
 var steer := 0.0
+var accel := 0.0
+var occupied := false
+var shove := Vector3.ZERO
+var lateral: float:
+	get: return -steer * absf(speed)
+var hull: AnimatableBody3D
 var _lat := 0.0
 var _body: Node3D
 var _steer_n: Node3D
@@ -78,7 +85,7 @@ class Track extends MeshInstance3D:
 
 func _ready() -> void:
 	collision_layer = 4
-	collision_mask = 1
+	collision_mask = 1 | 8
 	floor_max_angle = deg_to_rad(48)
 	floor_snap_length = 0.7
 	for z: float in [-0.85, 0.85]:
@@ -88,6 +95,20 @@ func _ready() -> void:
 		c.shape = s
 		c.position = Vector3(0, 1.05, z)
 		add_child(c)
+	# Sagoma per i personaggi: cabina e ruote separate, cosi' ci si puo' accostare alla portiera.
+	hull = AnimatableBody3D.new()
+	hull.sync_to_physics = false
+	hull.collision_layer = 32
+	hull.collision_mask = 0
+	add_child(hull)
+	for b: Array in [[Vector3(0, 1.0, 0.1), Vector3(1.30, 1.5, 3.7)], [Vector3(-TRACK, RADIUS, -BASE), Vector3(0.42, 1.15, 1.15)], [Vector3(TRACK, RADIUS, -BASE), Vector3(0.42, 1.15, 1.15)],
+			[Vector3(-TRACK, RADIUS, BASE), Vector3(0.42, 1.15, 1.15)], [Vector3(TRACK, RADIUS, BASE), Vector3(0.42, 1.15, 1.15)]]:
+		var hc := CollisionShape3D.new()
+		var bx := BoxShape3D.new()
+		bx.size = b[1]
+		hc.shape = bx
+		hc.position = b[0]
+		hull.add_child(hc)
 	var src: Node3D = (load("res://assets/m6r/rover/rover.glb") as PackedScene).instantiate()
 	var mat := Fx.baked("rover/rover")
 	var parts := {}
@@ -99,8 +120,24 @@ func _ready() -> void:
 	add_child(_body)
 	_part(_body, parts["body"], mat).rotation.y = PI
 	_steer_n = Node3D.new()
-	_steer_n.transform = Transform3D(Basis(Vector3.RIGHT, deg_to_rad(28)), Vector3(0, 1.085, -0.40))
+	_steer_n.transform = Transform3D(Basis(Vector3.RIGHT, deg_to_rad(28)), WHEEL)
 	_body.add_child(_steer_n)
+	# Prolunga del piantone fino alla corona, portata a distanza di braccia.
+	var col := MeshInstance3D.new()
+	var cy := CylinderMesh.new()
+	cy.top_radius = 0.017
+	cy.bottom_radius = 0.021
+	cy.radial_segments = 12
+	var a0 := Vector3(0, 1.075, -0.41)
+	cy.height = a0.distance_to(WHEEL)
+	col.mesh = cy
+	var cm := StandardMaterial3D.new()
+	cm.albedo_color = Color(0.16, 0.14, 0.12)
+	cm.metallic = 0.6
+	cm.roughness = 0.55
+	col.material_override = cm
+	col.transform = Transform3D(Basis(Quaternion(Vector3.UP, (WHEEL - a0).normalized())), (WHEEL + a0) * 0.5)
+	_body.add_child(col)
 	var sw := _part(_steer_n, parts["steer"], mat)
 	sw.basis = Basis(Vector3.RIGHT, 0.0) * Basis(Vector3.UP, PI)
 	for i in 4:
@@ -139,32 +176,30 @@ func _part(p: Node3D, m: Mesh, mat: Material) -> MeshInstance3D:
 	return mi
 
 
-func seat() -> Transform3D:
-	return _body.get_global_transform_interpolated() * Transform3D(Basis.IDENTITY, Vector3(0, -0.10, 0.30))
+## Riferimenti fissi alla cassa, interpolati come la grafica.
+func cabin() -> Transform3D:
+	return _body.get_global_transform_interpolated()
 
 
-func enter(p: Narem) -> void:
-	driver = p
-	p.set_driving(true)
+func marker(p: Vector3) -> Vector3:
+	return _body.global_transform * p
 
 
-func exit() -> bool:
-	if driver == null or absf(speed) > 3.0:
-		return false
-	var p := driver
-	driver = null
-	speed = 0.0
-	p.set_driving(false)
-	var side := -1.0
-	for s: float in [-1.0, 1.0]:
-		var c := global_position + global_basis.x * 2.1 * s
-		var q := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 1.2, c + Vector3.UP * 1.2, 1)
-		if get_world_3d().direct_space_state.intersect_ray(q).is_empty():
-			side = s
-			break
-	var o := global_position + global_basis.x * 2.0 * side
-	p.teleport(box.sector.at(o.x, o.z, 0.1), rotation.y)
-	return true
+func upright() -> bool:
+	return _body.global_basis.y.y > 0.86 and is_on_floor()
+
+
+## Prese sulla corona: girano col volante entro un arco comodo.
+func wheel_grips() -> Dictionary:
+	var c := cabin() * Transform3D(Basis(Vector3.RIGHT, deg_to_rad(28)), WHEEL)
+	var o := {}
+	for s: String in ["L", "R"]:
+		var k := -1.0 if s == "L" else 1.0
+		var a := deg_to_rad(72.0) * k - steer * 0.55
+		var p := Vector3(sin(a) * 0.175, 0.0, -cos(a) * 0.155)
+		var f := Vector3(sin(a) * 0.25 - k * 0.15, 0.0, -1.0)
+		o[s] = c * Body.grasp(s, p, f, Vector3.DOWN)
+	return o
 
 
 func place(p: Vector3, yaw: float) -> void:
@@ -201,7 +236,8 @@ func _physics_process(dt: float) -> void:
 	rotation.y += steer * lerpf(1.35, 0.72, clampf(sp / MAX, 0, 1)) * clampf(sp / 5.0, 0, 1) * signf(speed) * dt * (1.0 if ground else 0.2)
 	_lat = lerpf(_lat, steer * sp * 0.20 * (1.6 if brake else 1.0) * signf(speed), 1.0 - exp(-2.6 * dt))
 	var v := -global_basis.z * speed + global_basis.x * _lat
-	velocity = Vector3(v.x, velocity.y - GRAVITY * dt if not ground else -1.0, v.z)
+	velocity = Vector3(v.x + shove.x, velocity.y - GRAVITY * dt if not ground else -1.0 + shove.y, v.z + shove.z)
+	shove = shove.move_toward(Vector3.ZERO, 30.0 * dt)
 	var vy := velocity.y
 	move_and_slide()
 	if is_on_floor() and not ground:
@@ -235,6 +271,7 @@ func _visual(dt: float) -> void:
 	_up = _up.lerp(n if is_on_floor() else Vector3.UP.lerp(_up, 0.98), 1.0 - exp(-10.0 * dt)).normalized()
 	var acc := clampf((speed - _last) / dt, -20.0, 20.0)
 	_last = speed
+	accel = lerpf(accel, acc, 1.0 - exp(-8.0 * dt))
 	# Cassa su molle smorzate: beccheggio, rollio e affondamento.
 	_pitch_v += (-_pitch * 70.0 - _pitch_v * 8.5 + acc * 0.085 * 6.0) * dt
 	_pitch += _pitch_v * dt
@@ -263,7 +300,7 @@ func _visual(dt: float) -> void:
 		_wheels[i].basis = Basis(Vector3.UP, steer * 0.42 if i < 2 else 0.0) * Basis(Vector3.RIGHT, _spin)
 		if i < 2:
 			_arms[i].rotation.y = 0.0
-	_steer_n.basis = Basis(Vector3.RIGHT, deg_to_rad(28)) * Basis(Vector3.UP, steer * 1.6)
+	_steer_n.basis = Basis(Vector3.RIGHT, deg_to_rad(28)) * Basis(Vector3.UP, steer * 0.55)
 	for k in 2:
 		_dust[k].emitting = is_on_floor() and absf(speed) > 2.5
 		_dust[k].speed_scale = 1.0
@@ -273,8 +310,3 @@ func _visual(dt: float) -> void:
 			var sl := s.normal(q.x, q.z, 0.5)
 			sd = (sd - sl * sd.dot(sl)).normalized()
 			_tracks[k].push(s.at(q.x, q.z, 0.035), sd)
-
-
-func _process(_dt: float) -> void:
-	if driver:
-		driver.global_transform = seat()

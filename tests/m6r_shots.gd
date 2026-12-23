@@ -79,7 +79,7 @@ func _run() -> void:
 func _reset() -> void:
 	if box.player.driving:
 		box.rover.speed = 0.0
-		box.rover.exit()
+		box.player.teleport(box.rover.global_transform * Vector3(-2.4, 0.4, 0))
 	box.worm.visible = false
 	for m in box.sector.sand:
 		m.set_shader_parameter("trail_n", 0)
@@ -112,10 +112,10 @@ func _prepare(p: String) -> void:
 			Engine.time_scale = 1.0
 		"slope1", "slope2":
 			box.rover.place(box.sector.at(42, -7, 0.3), deg_to_rad(-100 if p == "slope1" else 170))
-			box.rover.enter(pl)
+			pl.put_in(box.rover)
 		"drive":
 			box.rover.place(box.sector.at(-6, -14, 0.3), deg_to_rad(-128))
-			box.rover.enter(pl)
+			pl.put_in(box.rover)
 			Input.action_press("forward")
 			for i in 125:
 				await get_tree().physics_frame
