@@ -5,20 +5,51 @@ Progetto personale sperimentale, fan game non ufficiale di Dune. Non affiliato n
 Action adventure single-player offline, terza persona, campagna lineare nel mondo aperto desertico di Arrakis, in una remota epoca precedente alla vicenda principale. Esplorazione, guida arcade, creature colossali cavalcabili, progressiva occupazione industriale per la spezia. Estetica originale retro-cinematografica PS2/PS3, leggibile e leggera. Tono maturo, serio, misterioso. Windows e macOS.
 
 ## Stato
-Solo pre-produzione: nessun gioco o benchmark ancora realizzato. Prima consegna: una demo giocabile di 15–25 minuti (M6). La campagna completa è una prospettiva, non una promessa.
+Demo del capitolo I giocabile dall'inizio alla fine su Windows (gate M6 in attesa della prova del produttore). Risultati, misure e limiti: [docs/STATUS.md](docs/STATUS.md). La campagna completa è una prospettiva, non una promessa.
 
-## Avvio
-1. Installa Git, Godot 4 standard e Claude Code secondo i siti ufficiali. Accedi al tuo account Claude.
-2. Clona questa repository e aprila in un terminale.
-3. Esegui `claude`, identifica il modello disponibile (preferenza Opus), quindi incolla: **Leggi CLAUDE.md e MASTER_PROMPT.md, esegui il piano.**
-4. Claude deve trovare Godot, creare il progetto, testare, documentare i risultati e fermarsi al gate M6 o a un blocco reale. Nessuna credenziale nel repository.
-5. Il proprietario prova la build proposta; la milestone successiva dipende dalla verifica.
+## Giocare
+Apri `builds\Windows\ProjectArrakis.exe`. La cartella `builds` non è nel repository: per crearla usa il comando `export` qui sotto.
+
+| Azione | Tastiera e mouse | Controller |
+|---|---|---|
+| Movimento, guida, cavalcata | WASD | stick sinistro |
+| Camera | mouse o frecce | stick destro |
+| Corsa | Shift | L3 |
+| Salto, freno, presa sul verme | Spazio | A |
+| Interagisci, sali, scendi | E | X |
+| Raddrizza il mezzo | R | Y |
+| Salta dialogo o scena | Invio | B |
+| Mappa | M | Back |
+| Pausa | Esc | Start |
+
+I comandi si possono cambiare in Impostazioni → Comandi.
+
+## Sviluppo
+Motore: **Godot 4.8-stable standard**, renderer Compatibility. Da PowerShell, nella cartella del progetto:
+
+```
+powershell -ExecutionPolicy Bypass -File tools\godot.ps1 <comando>
+```
+
+| Comando | Effetto |
+|---|---|
+| `setup` | scarica Godot in `.tools/`, ne verifica la checksum e importa il progetto |
+| `play` / `editor` | avvia il gioco o l'editor |
+| `test` | esegue tutte le suite in parallelo; `test worm,ui` ne esegue alcune |
+| `shots` | salva screenshot in `test-results/shots` |
+| `bench` | protocollo completo di `docs/TESTING.md`; `bench rapido` dura circa due minuti |
+| `check` | verifica registro, voci e livelli degli asset |
+| `export` | crea le build Windows e macOS |
+
+- `export` richiede i template ufficiali 4.8-stable in `.tools/godot/editor_data/export_templates/4.8.stable`.
+- `check` e i generatori `tools/gen_*.py` richiedono Python in `.tools/venv` con `piper-tts` e `numpy`, più `ffmpeg`. Servono solo per rigenerare gli asset, non per giocare.
 
 ## Documenti
 - [CLAUDE.md](CLAUDE.md): regole operative persistenti.
 - [MASTER_PROMPT.md](MASTER_PROMPT.md): mandato iniziale.
 - [Game design](docs/GAME_DESIGN.md), [Story bible](docs/STORY_BIBLE.md), [Art direction](docs/ART_DIRECTION.md).
 - [Specifiche](docs/TECHNICAL_SPEC.md), [Asset pipeline](docs/ASSET_PIPELINE.md), [Roadmap](docs/ROADMAP.md), [Testing](docs/TESTING.md).
+- [Stato e risultati](docs/STATUS.md), [Fonti degli asset](assets/ASSET_SOURCES.md).
 
 ## Ruoli e proprietà
 Proprietario: approvazione creativa e prova. ChatGPT: direzione creativa/spec. Claude Code: implementazione e QA. GitHub: fonte condivisa. Nessuna comunicazione automatica garantita fra gli agenti.
