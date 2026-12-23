@@ -125,6 +125,9 @@ def height(x, z, detail=True):
     canyon = ss(-58, -84, z) * (np.abs(x - 15) < 70) * (z > -245)
     h = h * (1 - 0.75 * canyon) + canyon * (0.6 + 0.035 * np.clip(-z - 80, 0, 200))
     h = h + near * (1.5 + 1.1 * noise(x / 13, z / 13, 33)) * (d < 0) + (d >= 0) * 1.5
+    # Spiazzo del rifugio, livellato a mano d'uomo.
+    pad = ss(17, 9.5, np.hypot(x + 42, (z + 47) * 1.05))
+    h = h * (1 - pad) + (3.4 + .10 * fbm(x / 6, z / 6, 52, 3)) * pad
     # Il plateau sale dietro le pareti scolpite: qui conta solo la quota superiore.
     top = 39 + 5 * fbm(x / 70, z / 70, 41, 3) + 12 * ss(60, 420, d) * (1 + 0.6 * fbm(x / 160, z / 160, 47, 3))
     r = np.maximum(np.abs(x), 0)

@@ -19,10 +19,11 @@ uniform vec4 trail[24];
 uniform int trail_n = 0;
 varying vec3 wp;
 varying float v_trail;
+varying vec2 v_slope;
 
 vec2 mound(vec2 p) {
-	float h = 0.0;
-	float k = 0.0;
+	float best = 1e6;
+	float lift = 0.0;
 	for (int i = 0; i < trail_n - 1; i++) {
 		vec2 a = trail[i].xy;
 		vec2 b = trail[i + 1].xy;
@@ -31,21 +32,29 @@ vec2 mound(vec2 p) {
 		float r = mix(trail[i].w, trail[i + 1].w, t);
 		float up = mix(trail[i].z, trail[i + 1].z, t);
 		float q = length(p - a - d * t) / max(r, 0.1);
-		float prof = exp(-q * q * 1.6) - 0.22 * exp(-(q - 1.9) * (q - 1.9) * 3.0);
-		h = abs(prof * up) > abs(h) ? prof * up : h;
-		k = max(k, smoothstep(2.1, 0.6, q) * clamp(abs(up) * 0.7, 0.0, 1.0));
+		// Solo il segmento piu' vicino: profilo continuo lungo tutta la scia.
+		if (q < best) {
+			best = q;
+			lift = up;
+		}
 	}
-	return vec2(h, k);
+	float prof = exp(-best * best * 1.6) - 0.22 * exp(-(best - 1.9) * (best - 1.9) * 3.0);
+	return vec2(prof * lift, smoothstep(2.6, 0.6, best) * clamp(abs(lift) * 0.7, 0.0, 1.0));
 }
 
 void vertex() {
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	v_trail = 0.0;
+	v_slope = vec2(0.0);
 	if (trail_n > 1) {
 		vec2 m = mound(wp.xz);
 		VERTEX.y += m.x;
 		wp.y += m.x;
 		v_trail = m.y;
+		// Pendenza del cumulo calcolata nel vertice: ombreggiatura continua, niente facce.
+		if (m.y > 0.001) {
+			v_slope = vec2(mound(wp.xz + vec2(0.6, 0.0)).x - m.x, mound(wp.xz + vec2(0.0, 0.6)).x - m.x) / 0.6;
+		}
 	}
 }
 
@@ -55,9 +64,7 @@ void fragment() {
 	vec4 m = texture(mask_map, uv);
 	float dist = length(CAMERA_POSITION_WORLD - wp);
 	if (v_trail > 0.02) {
-		vec3 g = normalize(cross(dFdy(wp), dFdx(wp)));
-		g *= sign(g.y);
-		n = normalize(mix(n, g, 0.75 * smoothstep(0.02, 0.3, v_trail)));
+		n = normalize(vec3(n.x / n.y - v_slope.x, 1.0, n.z / n.y - v_slope.y));
 	}
 	const vec2 W = vec2(0.9135, 0.4067);
 	vec2 q = vec2(dot(wp.xz, W), dot(wp.xz, vec2(-W.y, W.x)));
@@ -105,6 +112,12 @@ void fragment() {
 		float rl = dot(rc, vec3(0.333)) / 0.16;
 		vec3 rk = mix(rc * 2.0, rock_tint * rl, 0.75);
 		col = mix(col, rk, steep);
+	}
+	// Veli di sabbia trascinati dal vento.
+	if (wind_blow > 0.01) {
+		vec2 s = vec2(q.x * 0.10 - TIME * 1.1, q.y * 0.55 + 0.6 * vnoise(q / 9.0));
+		float veil = smoothstep(0.52, 0.85, vnoise(s) * 0.65 + vnoise(s * vec2(3.1, 2.3) + 7.0) * 0.35);
+		col = mix(col, sand_a * 1.05, veil * wind_blow * 0.55 * (1.0 - steep));
 	}
 	ALBEDO = col;
 	ROUGHNESS = rough;

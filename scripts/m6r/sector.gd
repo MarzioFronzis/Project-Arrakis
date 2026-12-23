@@ -119,12 +119,21 @@ func _chunk(src: PackedFloat32Array, step: int, i0: int, j0: int, cell: float, h
 				id.append_array([a, b, d, b, e, d])
 		for i in range(0, 64, s):
 			var t := c * c
-			id.append_array([i, t + i, i + s, i + s, t + i, t + i + s])
+			# Nessuna gonna lontana dentro il settore vicino: spunterebbe dalla sabbia.
+			var along := maxf(absf(o.x + (i - 32) * cell), absf(o.x + (i + s - 32) * cell)) <= 260.0
+			var alongz := maxf(absf(o.z + (i - 32) * cell), absf(o.z + (i + s - 32) * cell)) <= 260.0
+			var hide_x := ring and along
+			var hide_z := ring and alongz
+			if not (hide_x and absf(o.z - 32.0 * cell) < 260.0):
+				id.append_array([i, t + i, i + s, i + s, t + i, t + i + s])
 			var q := (c - 1) * c
-			id.append_array([q + i, q + i + s, t + c + i, q + i + s, t + c + i + s, t + c + i])
-			id.append_array([i * c, (i + s) * c, t + 2 * c + i, (i + s) * c, t + 2 * c + i + s, t + 2 * c + i])
+			if not (hide_x and absf(o.z + 32.0 * cell) < 260.0):
+				id.append_array([q + i, q + i + s, t + c + i, q + i + s, t + c + i + s, t + c + i])
+			if not (hide_z and absf(o.x - 32.0 * cell) < 260.0):
+				id.append_array([i * c, (i + s) * c, t + 2 * c + i, (i + s) * c, t + 2 * c + i + s, t + 2 * c + i])
 			var r := i * c + c - 1
-			id.append_array([r, t + 3 * c + i, r + s * c, r + s * c, t + 3 * c + i, t + 3 * c + i + s])
+			if not (hide_z and absf(o.x + 32.0 * cell) < 260.0):
+				id.append_array([r, t + 3 * c + i, r + s * c, r + s * c, t + 3 * c + i, t + 3 * c + i + s])
 		if l == 0:
 			base = id
 		elif not (ring and absf(o.x) < 400.0 and absf(o.z) < 400.0):

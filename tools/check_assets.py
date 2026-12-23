@@ -32,7 +32,7 @@ for f in files:
     seen[h] = f
     if f.endswith(".png"):
         w, hh = struct.unpack(">II", b[16:24])
-        if max(w, hh) > 1024:
+        if max(w, hh) > (2048 if "/m6r/" in f else 1024):
             bad.append(f"texture grande: {f} {w}x{hh}")
 
 with open(os.path.join(ROOT, "data", "dialogue.json"), encoding="utf-8") as fh:

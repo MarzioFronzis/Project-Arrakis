@@ -1,9 +1,10 @@
 # Registro delle fonti
 
-Tutti i file sono stati generati il 2026-12-23 per questo progetto. Nessun asset proviene da film, giochi o librerie di terzi. Verifica automatica: `tools\godot.ps1 check`.
+Gli asset v0.6 sono stati generati il 2026-12-23 per questo progetto. Gli asset M6R-A usano anche librerie CC0. Nessun asset proviene da film o giochi. Verifica automatica: `tools\godot.ps1 check`.
 
 | Percorso | Autore / generatore | Sorgente | Licenza e condizioni | Stato |
 |---|---|---|---|---|
+| `assets/m6r/*` | generatori in `tools/m6r/` | originale più scansioni CC0 | dettaglio in [m6r/SOURCES.md](m6r/SOURCES.md) | verificato in-engine |
 | `assets/icon.svg` | Claude Code, scritto a mano | originale | del progetto | verificato |
 | `assets/shaders/*` | Claude Code | originale | del progetto | verificato |
 | `assets/textures/*` | `tools/gen_textures.py`, seed 48104 | sintesi numerica originale | del progetto | verificato in-engine |
@@ -13,7 +14,7 @@ Tutti i file sono stati generati il 2026-12-23 per questo progetto. Nessun asset
 | `assets/audio/voice/it/*` | `tools/gen_voice.py`, Piper 1.9.2 | testi in `data/dialogue.json` | vedi sotto | livelli verificati, ascolto umano da fare |
 | `assets/audio/voice/en/*` | `tools/gen_voice.py`, Piper 1.9.2 | testi in `data/dialogue.json` | vedi sotto | livelli verificati, ascolto umano da fare |
 
-Modelli 3D, personaggi, mezzo, verme e nave non sono file: vengono costruiti all'avvio da `scripts/world/props.gd`, `scripts/world/mesh_kit.gd` e `scripts/actors/`.
+Nella v0.6 modelli 3D, personaggi, mezzo, verme e nave non sono file: vengono costruiti all'avvio da `scripts/world/props.gd`, `scripts/world/mesh_kit.gd` e `scripts/actors/`.
 
 ## Voci sintetiche
 

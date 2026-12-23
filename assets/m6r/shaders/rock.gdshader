@@ -1,4 +1,5 @@
 shader_type spatial;
+render_mode cull_disabled;
 // Scansioni e pareti ricondotte a una sola palette geologica, con sabbia depositata sulle superfici alte.
 uniform sampler2D diff : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D nor : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -55,6 +56,9 @@ void fragment() {
 	NORMAL_MAP_DEPTH = nor_k;
 	float up = smoothstep(0.55, 0.88, wn.y + (nm.y - 0.5) * 0.7 + (macro - 0.5) * 0.35);
 	c = mix(c, sand * (0.9 + 0.2 * macro), up * 0.85 * sand_k);
+	if (!FRONT_FACING) {
+		c *= 0.55;
+	}
 	ALBEDO = clamp(c, vec3(0.0), vec3(0.85));
 	ROUGHNESS = 0.92;
 	SPECULAR = 0.3;

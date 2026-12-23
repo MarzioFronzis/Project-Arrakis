@@ -5,9 +5,25 @@ Progetto personale sperimentale, fan game non ufficiale di Dune. Non affiliato n
 Action adventure single-player offline, terza persona, campagna lineare nel mondo aperto desertico di Arrakis, in una remota epoca precedente alla vicenda principale. Esplorazione, guida arcade, creature colossali cavalcabili, progressiva occupazione industriale per la spezia. Estetica originale retro-cinematografica PS2/PS3, leggibile e leggera. Tono maturo, serio, misterioso. Windows e macOS.
 
 ## Stato
-Demo del capitolo I giocabile dall'inizio alla fine su Windows (gate M6 in attesa della prova del produttore). Risultati, misure e limiti: [docs/STATUS.md](docs/STATUS.md). La campagna completa è una prospettiva, non una promessa.
+La demo v0.6 è stata respinta sul piano artistico. È pronta la prova M6R-A, una piccola zona ricostruita da zero, in attesa di giudizio. Risultati, misure e limiti: [docs/STATUS.md](docs/STATUS.md). La campagna completa è una prospettiva, non una promessa.
 
-## Giocare
+## Prova artistica M6R-A
+![Rifugio](docs/m6r/2_rifugio.jpg)
+
+Apri `builds\M6R\ProjectArrakis-M6R-A.exe`. Serve una scheda grafica con Vulkan. [Video](docs/m6r/M6R-A_gameplay.mp4), [confronto con la v0.6](docs/m6r/confronto_v06_m6r.jpg).
+
+| Tasto | Azione |
+|---|---|
+| WASD, mouse, Shift, Spazio | movimento, camera, corsa, salto o freno |
+| C | andatura irregolare |
+| E, R | sali o scendi dal mezzo, raddrizzalo |
+| 1, 2, 3 | giorno, tramonto, tempesta |
+| N | richiama il passaggio del verme |
+| H, Esc | mostra i comandi, pausa |
+
+Per ricreare la build: `Godot --headless --path . --export-release "Windows M6R" builds/M6R/ProjectArrakis-M6R-A.exe`.
+
+## Giocare alla v0.6
 Apri `builds\Windows\ProjectArrakis.exe`. La cartella `builds` non è nel repository: per crearla usa il comando `export` qui sotto.
 
 | Azione | Tastiera e mouse | Controller |

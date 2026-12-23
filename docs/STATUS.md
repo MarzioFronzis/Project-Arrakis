@@ -1,8 +1,65 @@
 # Stato del progetto
 
-Aggiornato: 2026-12-23. `main` contiene la baseline v0.6 (c9f7392) e il mandato di revisione.
-**Fase: M6 respinta dal produttore, M6R-A da iniziare.** Feedback: grafica e modelli inaccettabili, nessun verme avvistato durante guida, atmosfera, voci, musica e cinematiche inaccettabili; cavalcata non valutata. Vedi [M6R_CREATIVE_REWORK.md](M6R_CREATIVE_REWORK.md). Stop espansione. Le misure e i PASS sotto si riferiscono alla baseline tecnica v0.6, non alla qualità creativa.
+Aggiornato: 2026-12-23.
+**Fase: M6R-A consegnata, in attesa del giudizio del produttore.** M6 resta respinta. M6R-B, M6R-C e M7 non sono iniziate. L'autovalutazione visiva non equivale ad approvazione.
 
+## M6R-A — prova artistica
+**Avvio:** `builds\M6R\ProjectArrakis-M6R-A.exe`, con il file `.pck` accanto. Dal sorgente: `tools\m6r\play.ps1`.
+
+**Evidenze** in [docs/m6r](m6r/): sei viste 1080p, [confronto con la v0.6](m6r/confronto_v06_m6r.jpg), [prove degli asset](m6r/prove_asset.jpg), [video di 46 s](m6r/M6R-A_gameplay.mp4). Tutte catturate dal motore. Il video usa comandi simulati e la camera di gioco.
+
+### Contenuto
+- **Settore di 512 m:** dune, canyon, rifugio, orizzonte fino a 6 km, 374 rocce da 8 scansioni, tre luci (giorno, tramonto, tempesta).
+- **Narem**, 35.104 triangoli: abiti simulati come tessuto, atlante 2K, scheletro, dieci animazioni (cammino, corsa, salita, discesa, andatura irregolare, attesa, guida, salto).
+- **Mezzo**, 50.388 triangoli con quattro ruote, oltre il budget indicativo di 40 mila: battistrada modellato, sospensioni visibili, volante mobile, polvere, solchi, deriva lieve.
+- **Verme**, 118 m, 33.664 triangoli: un solo corpo su 40 ossa, cumulo di sabbia che lo segue, polvere, ombra. Attraversa il corridoio a tempo o con il tasto N.
+- **Pipeline nuova:** Blender 4.5 LTS da riga di comando, scansioni e materiali CC0, dettaglio cotto da mesh dense. Nessuna primitiva assemblata come asset definitivo. Generatori in `tools/m6r/`, fonti in [SOURCES.md](../assets/m6r/SOURCES.md).
+
+### Verifiche
+Eseguite sull'eseguibile esportato, tutte superate:
+
+| Prova | Risultato |
+|---|---|
+| Slittamento del piede in appoggio | cammino 2–10%, corsa 18–23%, irregolare 1% della velocità |
+| Ruote a terra | scarto massimo 12 cm in corsa, 4 cm da fermo su pendio in 8 direzioni |
+| Rocce appoggiate | 0 sospese su 374 |
+| Salita e discesa dal mezzo, porta del rifugio, luci, passaggio del verme | superate |
+
+Regressione v0.6: 14 suite su 14 superate; eseguibile v0.6 riesportato e avviato. Il suo preset esclude i file M6R. Verifica asset superata: 210 file, 147 MB.
+
+### Prestazioni
+Intel Graphics integrata, 1920×1080, qualità media, un run da 10 s per scena, prima dell'ultimo ritocco agli abiti di Narem. p95 in millisecondi:
+
+| Scena | Mobile, build release | Compatibility, da editor | v0.6 media (Compatibility) |
+|---|---|---|---|
+| A piedi | 12,5 | 39,0 | 17,9 |
+| Guida | 13,2 | 41,2 | 18,3 |
+| Verme | 12,7 | 38,1 | 18,6 (cavalcata) |
+| Tempesta | **21,2** | 49,2 | — |
+
+- **Scelta: renderer Mobile (Vulkan)** solo per M6R, perché offre cielo, ombre e toni migliori e tempi più regolari. La v0.6 resta su Compatibility.
+- A 720p con qualità bassa, misurata prima delle ultime correzioni: p95 fra 4,9 e 8,8 ms.
+- **La tempesta a 1080p non raggiunge i 60 fps** su questa GPU. GTX 1650 e M1 non erano disponibili.
+- **RAM: 1.189 MB, contro 417 MB della v0.6.** Da ridurre dopo l'approvazione.
+- Dimensione della build: 273 MB, sotto il limite di 500.
+
+### Limiti noti
+- Nessun suono: l'audio appartiene a M6R-C.
+- Il verme non percepisce né attacca: l'ecologia appartiene a M6R-B. L'andatura irregolare è solo un'animazione.
+- Narem è il soggetto meno rifinito da vicino: volto coperto, pieghe rigide, dita ferme.
+- L'interno del rifugio non è accessibile.
+- La tempesta è soprattutto foschia e veli di sabbia; le raffiche sono poco leggibili.
+- Il confronto con la v0.6 è per soggetto, non alla stessa inquadratura: i due mondi hanno geografie diverse.
+- La sandbox M6R non è stata esportata né provata per macOS.
+- Nessuna persona l'ha ancora giocata.
+
+### Prossima attività
+Giudizio del produttore sulla direzione artistica. Nessun altro lavoro fino ad allora.
+
+---
+
+# Baseline v0.6 (commit c9f7392)
+Feedback del produttore: grafica e modelli inaccettabili, nessun verme avvistato durante la guida, atmosfera, voci, musica e cinematiche inaccettabili; cavalcata non valutata. Vedi [M6R_CREATIVE_REWORK.md](M6R_CREATIVE_REWORK.md). Misure e PASS qui sotto riguardano la tecnica, non la qualità creativa.
 ## Avvio rapido
 Apri `builds\Windows\ProjectArrakis.exe`, tenendo `ProjectArrakis.pck` nella stessa cartella. Le build non sono nel repository: da un clone si creano con `tools\godot.ps1 export` (vedi [README](../README.md)).
 
@@ -86,8 +143,3 @@ Il bot, che conosce la strada e non esita, completa la storia in 11,1 minuti asc
 
 ## Comandi eseguiti
 `tools\godot.ps1` con `import`, `test`, `shots`, `check`, `export`, `bench rapido`; benchmark completo sulla build release con `--qa=bench --cfg=low`.
-
-## Prossima attività
-1. M6R-A: ricostruzione e approvazione della prova artistica compatta.
-2. M6R-B/C: ecologia, attraversamento, cavalcata, audio e cinematiche (vedi mandato M6R).
-3. Solo dopo nuova approvazione M6: M7.

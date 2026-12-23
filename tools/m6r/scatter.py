@@ -11,12 +11,20 @@ out = []
 
 
 def y(x, z):
-    i, j = int(np.clip((x + 256) * 2, 0, 1024)), int(np.clip((z + 256) * 2, 0, 1024))
-    return float(H[j, i])
+    i, j = int(np.clip((x + 256) * 2, 0, 1023)), int(np.clip((z + 256) * 2, 0, 1023))
+    return float(H[j:j + 2, i:i + 2].min())
+
+
+RAD = {"namaqualand_boulder_02": 1.0, "namaqualand_boulder_03": 1.2, "namaqualand_boulder_04": 1.1, "namaqualand_boulder_05": .55, "namaqualand_boulder_06": .5,
+       "namaqualand_cliff_01": 1.2, "namaqualand_cliff_02": 1.2, "mountainside": 1.2}
 
 
 def put(k, x, z, yaw, s, sink, pitch=0.0, roll=0.0):
-    out.append([k, round(float(x), 2), round(y(x, z) - sink * s, 2), round(float(z), 2), round(float(yaw), 3), round(float(pitch), 3), round(float(roll), 3), round(float(s), 3)])
+    # Appoggio sul punto piu' basso dell'impronta: sui pendii nessun lato resta sospeso.
+    g = y(x, z)
+    if k in RAD:
+        g = min([g] + [y(x + np.cos(a) * RAD[k] * s, z + np.sin(a) * RAD[k] * s) for a in np.linspace(0, 6.28, 9)[:-1]])
+    out.append([k, round(float(x), 2), round(g - sink * s, 2), round(float(z), 2), round(float(yaw), 3), round(float(pitch), 3), round(float(roll), 3), round(float(s), 3)])
 
 
 e = S.spline(S.CTRL, 1.0)
@@ -35,7 +43,7 @@ while i < len(e):
         i += 5
         continue
     yaw = np.arctan2(q[0], q[1])
-    refuge = np.hypot(p[0] + 48, p[1] + 74) < 20
+    refuge = np.hypot(p[0] + 42, p[1] + 62) < 24
     if R.random() < .62 and not refuge:
         k = BIG[R.choice(3, p=[.42, .33, .25])]
         s = {"namaqualand_cliff_01": R.uniform(1.0, 1.9), "namaqualand_cliff_02": R.uniform(.7, 1.1), "mountainside": R.uniform(.9, 1.5)}[k]
@@ -48,16 +56,17 @@ while i < len(e):
             w = c + R.normal(0, 2.6, 2) + q * 1.5
             put(LOW[R.integers(2)], *w, R.uniform(0, 6.28), R.uniform(.35, 1.3), .15, R.uniform(-.4, .4), R.uniform(-.4, .4))
     i += int(R.uniform(7, 15))
-# Isole riconoscibili fra le dune: guglia doppia, dorso basso, cresta spezzata.
-for cx, cz, parts in ((78, 22, [("mountainside", 0, 0, .5, 1.25), ("mountainside", 3.5, -2.5, 3.6, 1.05), ("namaqualand_cliff_01", -6, 2, -.6, 1.0)]),
-                      (-118, 12, [("namaqualand_cliff_01", 0, 0, .3, 1.5), ("namaqualand_cliff_01", 5, -5, 3.3, 1.3), ("namaqualand_cliff_02", -3, -7, 2.8, .7)]),
-                      (150, 118, [("mountainside", 0, 0, 1.2, 1.5), ("mountainside", -4, 1, 4.3, 1.3), ("namaqualand_cliff_01", 6, 5, .9, 1.2)]),
-                      (-70, 168, [("namaqualand_cliff_01", 0, 0, 2.1, 1.3), ("mountainside", -5, 3, -1.0, .9)])):
+# Isole fra le dune: solo massi chiusi. Le scansioni di parete sono gusci aperti e stanno soltanto contro le pareti.
+B2, B3, B4 = MID
+for cx, cz, parts in ((78, 22, [(B4, 0, 0, .5, 4.6), (B3, 5.5, -3.5, 3.6, 3.4), (B2, -6.5, 3, -.6, 3.6), (B4, 3, 5.5, 2.2, 2.4)]),
+                      (-118, 12, [(B3, 0, 0, .3, 4.4), (B4, 6, -5, 3.3, 3.4), (B2, -5.5, -5, 2.8, 4.0), (B3, -6, 4, 1.2, 2.3)]),
+                      (150, 118, [(B4, 0, 0, 1.2, 5.2), (B3, -7, 2, 4.3, 4.0), (B4, 6, 5, .9, 3.0), (B2, 1, -7, 2.0, 3.4)]),
+                      (-70, 168, [(B3, 0, 0, 2.1, 4.2), (B4, -6, 4, -1.0, 3.0), (B2, 6, 2, .4, 3.0)])):
     for k, dx, dz, yw, s in parts:
-        put(k, cx + dx, cz + dz, yw, s, 1.3)
+        put(k, cx + dx, cz + dz, yw, s, .24, R.uniform(-.10, .10), R.uniform(-.10, .10))
     for _ in range(16):
-        a, r = R.uniform(0, 6.28), R.uniform(6, 15)
+        a, r = R.uniform(0, 6.28), R.uniform(7, 16)
         k = MID[R.integers(3)] if R.random() < .35 else LOW[R.integers(2)]
-        put(k, cx + np.cos(a) * r, cz + np.sin(a) * r, R.uniform(0, 6.28), R.uniform(.4, 1.6), .25, R.uniform(-.3, .3), R.uniform(-.3, .3))
+        put(k, cx + np.cos(a) * r, cz + np.sin(a) * r, R.uniform(0, 6.28), R.uniform(.4, 1.6), .38, R.uniform(-.3, .3), R.uniform(-.3, .3))
 json.dump(out, open(os.path.join(S.OUT, "rocks.json"), "w"))
 print("rocce", len(out))

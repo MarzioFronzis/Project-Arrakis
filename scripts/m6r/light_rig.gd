@@ -8,7 +8,7 @@ const SETS := {
 	"sunset": {"sun": Color(1.0, 0.62, 0.36), "e": 3.0, "sky_e": 0.8, "sat": 0.9, "tint": Color(1, 0.94, 0.92), "haze": Color(0.93, 0.62, 0.42), "haze_e": 0.75, "haze_h": 0.07,
 		"fog": Color(0.74, 0.52, 0.42), "fog_d": 0.0006, "aer": 0.5, "amb": 1.1, "exp": 1.12, "white": 6.0, "sc": 0.25, "blur": 1.0, "full": 0.0, "pick": Vector3(0, 1, 0)},
 	"storm": {"sun": Color(1.0, 0.86, 0.70), "e": 0.9, "sky_e": 0.6, "sat": 0.15, "tint": Color(0.86, 0.74, 0.62), "haze": Color(0.62, 0.52, 0.41), "haze_e": 0.70, "haze_h": 0.42,
-		"fog": Color(0.58, 0.485, 0.38), "fog_d": 0.0085, "aer": 0.0, "amb": 1.15, "exp": 1.05, "white": 6.0, "sc": 0.1, "blur": 2.5, "full": 0.35, "pick": Vector3(0, 0, 1)},
+		"fog": Color(0.58, 0.485, 0.38), "fog_d": 0.0120, "aer": 0.0, "amb": 1.15, "exp": 1.05, "white": 6.0, "sc": 0.1, "blur": 2.5, "full": 0.35, "pick": Vector3(0, 0, 1)},
 }
 var kind := "day"
 var sun: DirectionalLight3D

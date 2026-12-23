@@ -40,6 +40,32 @@ for name, (tris, tex) in ({} if "walls" in sys.argv else SET).items():
         bpy.ops.object.join()
     o = bpy.context.view_layer.objects.active
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    # Salda i vertici duplicati lungo le cuciture UV (altrimenti la riduzione apre fessure) e scarta i frammenti staccati.
+    import bmesh
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=max(o.dimensions) * 1e-5)
+    seen, parts = set(), []
+    for f0 in bm.faces:
+        if f0 in seen:
+            continue
+        seen.add(f0)
+        st, isl = [f0], []
+        while st:
+            f = st.pop()
+            isl.append(f)
+            for e in f.edges:
+                for g in e.link_faces:
+                    if g not in seen:
+                        seen.add(g)
+                        st.append(g)
+        parts.append(isl)
+    big = max(len(q) for q in parts)
+    bad = [f for q in parts if len(q) < big * .08 for f in q]
+    print("ISOLE", len(parts), "scartate", sum(len(q) < big * .08 for q in parts), "facce", len(bad), "di", len(bm.faces))
+    bmesh.ops.delete(bm, geom=bad, context="FACES")
+    bm.to_mesh(o.data)
+    bm.free()
     n = sum(len(p.vertices) - 2 for p in o.data.polygons)
     m = o.modifiers.new("d", "DECIMATE")
     m.ratio = min(1.0, tris / n)
