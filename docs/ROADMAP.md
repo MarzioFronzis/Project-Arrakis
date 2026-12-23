@@ -1,5 +1,5 @@
 # Roadmap — prima demo
-Stato corrente: M0–M5 tecnicamente implementate, M6 respinta dal produttore. Revisione obbligatoria [M6R](M6R_CREATIVE_REWORK.md): M6R-A prova artistica compatta e gate umano; M6R-B ecologia/attraversamento e cavalcata; M6R-C audio/cinematiche, poi nuovo gate M6. Nessuno sviluppo M7 prima di approvazione. Claude aggiorna docs/STATUS.md con stato reale, evidenze, commit e blocchi. Sequenza obbligatoria; iterare sui gate prima di espandere.
+Stato corrente: M0–M5 tecnicamente implementate, M6 respinta dal produttore. Revisione obbligatoria [M6R](M6R_CREATIVE_REWORK.md): M6R-A prova artistica: stile approvato, animazioni/collisioni respinte. Nuovo [mandato capitolo](M6R_BC_GAMEPLAY_CHAPTER.md): B0 animazioni/collisioni bloccante; B1 ecologia, mob e cavalcata; B2 quest e capitolo I; C audio/cinematiche, poi nuovo gate M6. Nessuno sviluppo M7 prima di approvazione. Claude aggiorna docs/STATUS.md con stato reale, evidenze, commit e blocchi. Sequenza obbligatoria; iterare sui gate prima di espandere.
 | Gate | Contenuto | Uscita |
 |---|---|---|
 | M0 setup | rileva Godot, struttura, input, automazioni, ambienti | import pulito, smoke headless, comando utente semplice |
