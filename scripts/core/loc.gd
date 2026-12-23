@@ -13,6 +13,11 @@ func _ready() -> void:
 	lines = d.get("lines", {})
 	sequences = d.get("sequences", {})
 	speakers = d.get("speakers", {})
+	# Capitolo M6R: stesse chiavi, file separato.
+	if FileAccess.file_exists("res://data/m6r.json"):
+		var m := _read("res://data/m6r.json")
+		strings.merge(m.get("ui", {}))
+		lines.merge(m.get("lines", {}))
 
 
 func _read(path: String) -> Dictionary:

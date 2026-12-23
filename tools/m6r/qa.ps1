@@ -16,7 +16,7 @@ while ($q.Count -or $live.Count) {
             if ($broken -or $t.Elapsed.TotalSeconds -gt $Timeout) {
                 Get-CimInstance Win32_Process -Filter "ParentProcessId=$($p.Id)" | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
                 Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; $bad++
-                $(if ($broken) { "NON COMPILA $s" } else { "TIMEOUT $s" }); $p.WaitForExit(3000) | Out-Null
+                $(if ($broken) { "NON COMPILA $s"; $q.Clear() } else { "TIMEOUT $s" }); $p.WaitForExit(3000) | Out-Null
             } else { continue } }
         $live.Remove($s); if ($p.ExitCode) { $bad++ }
         "== $s exit $($p.ExitCode) a $([int]$t.Elapsed.TotalSeconds) s"

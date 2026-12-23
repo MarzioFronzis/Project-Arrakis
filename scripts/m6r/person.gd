@@ -157,8 +157,26 @@ func _process(dt: float) -> void:
 	body.look = _look
 	body.lean = Vector2(0, stoop)
 	var b := Basis(Vector3.UP, _yaw) * LOCAL
+	if held.get("R", "") == "staff":
+		_lean_on(b, dt)
+	elif held.values().has("bucket"):
+		for m: MeshInstance3D in _items:
+			m.global_basis = Basis(Vector3.UP, _yaw)
 	var inv := b.inverse()
 	body.update(dt, Transform3D(b.scaled(Vector3.ONE * tall), global_position), inv * _vel, inv * want, _turn)
+
+
+## Bastone piantato a terra, mano stretta sull'impugnatura.
+func _lean_on(b: Basis, _dt: float) -> void:
+	var foot := global_position + b * Vector3(-0.36, 0.0, 0.26)
+	foot.y = box.sector.height(foot.x, foot.z)
+	var top := global_position + b * Vector3(-0.30, 1.04, 0.24)
+	var ax := (top - foot).normalized()
+	var m: MeshInstance3D = _items[0]
+	m.global_transform = Transform3D(Basis(ax.cross(b.z).normalized(), ax, ax.cross(b.z).normalized().cross(ax)), foot + ax * 1.09)
+	body.hands["R"] = Body.grasp("R", top, b * Vector3(0.35, 0.05, 1.0), b * Vector3(1.0, 0.0, -0.2))
+	body.hand_w["R"] = 1.0
+	body.grip = 1.0
 
 
 var _gest := ""

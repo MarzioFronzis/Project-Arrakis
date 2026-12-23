@@ -55,9 +55,9 @@ func _ready() -> void:
 		"routine": [[r + Vector3(-8.0, 0, 8.4), 40.0, "wrench", 15.0, 1.6, 7.0], [r + Vector3(-5.0, 0, 13.5), 180.0, "look", 9.0, 0.0, 3.0], [r + Vector3(-9.5, 0, 11.5), 120.0, "idle", 8.0]]})
 	# Iram: attende alla Roccia del Passo, veste chiara e bastone.
 	person("iram", {"tint": {1: Color(0.72, 0.67, 0.58), 2: Color(0.68, 0.63, 0.54), 3: Color(0.58, 0.52, 0.44), 4: Color(0.66, 0.60, 0.52), 5: Color(0.48, 0.42, 0.36), 6: Color(0.55, 0.34, 0.26), 9: Color(0.66, 0.60, 0.52)}, "hide": [8, 10], "tall": 0.985, "stoop": 0.10,
-		"held": {"R": "staff"}, "routine": [[Vector3(68.5, 0, 34.0), 200.0, "idle", 1e9, 0.0, 7.0]]})
+		"held": {"R": "staff"}, "routine": [[Vector3(80, 0, 38), 200.0, "idle", 1e9, 0.0, 7.0]]})
 	for h: Array in [["scarab", Vector3(-118, 0, 27), 7.0, 5], ["scarab", Vector3(80, 0, 40), 7.0, 5], ["scarab", Vector3(-70, 0, 152), 7.0, 5], ["scarab", Vector3(8, 0, -96), 8.0, 5], ["scarab", Vector3(-66, 0, -48), 6.0, 4],
-			["sferza", Vector3(30, 0, -165), 11.0, 2], ["sferza", Vector3(150, 0, 96), 9.0, 1], ["sferza", Vector3(-150, 0, -48), 12.0, 1]]:
+			["sferza", Vector3(22, 0, -160), 7.0, 2], ["sferza", Vector3(150, 0, 96), 9.0, 1], ["sferza", Vector3(-150, 0, -48), 12.0, 1]]:
 		for i in int(h[3]):
 			var b := Bug.new()
 			b.box = box

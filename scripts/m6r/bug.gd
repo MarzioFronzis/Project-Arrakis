@@ -278,7 +278,7 @@ func _sferza(dt: float) -> void:
 				_go(B.FLEE)
 			elif d > 19.0 or not foot or _flat(p - home).length() > range_r + 14.0:
 				_go(B.IDLE)
-			elif t > 1.6 and _cool <= 0.0 and (d < 5.5 or t > 6.0 or provoked > 0.5):
+			elif t > 1.6 and _cool <= 0.0 and (d < 5.5 or (t > 6.0 and d < 9.0) or provoked > 0.5):
 				_go(B.LUNGE)
 				_hitdone = false
 		B.LUNGE:

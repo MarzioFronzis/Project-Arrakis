@@ -23,7 +23,9 @@ func emission() -> float:
 	match p.state:
 		Narem.S.DRIVING:
 			var r: Rover = box.rover
-			k = clampf(absf(r.speed) / 13.0, 0.0, 1.0) * 0.92 + 0.06 if r.is_on_floor() else 0.0
+			# In tempesta il motore gira alto e rende poco: meno strada, stesso rumore.
+			var top := 7.2 if box.weather == "storm" else 13.0
+			k = clampf(absf(r.speed) / top, 0.0, 1.0) * 0.92 + 0.06 if r.is_on_floor() else 0.0
 		Narem.S.FOOT, Narem.S.ENTERING, Narem.S.INTERACTION:
 			if p.is_on_floor():
 				k = 0.0 if p.speed < 0.25 else (0.05 if p.sneak else (0.37 if p.speed < 2.4 else 0.72))

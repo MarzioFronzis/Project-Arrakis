@@ -12,6 +12,9 @@ var rover: Rover
 var worm: Creature
 var eco: Ecology
 var life: Life
+var chapter: Chapter
+var sound: Node
+var _menu: Control
 var weather := "day"
 var god := false                           # prove: danni disattivati
 var safe_spot := START
@@ -83,6 +86,15 @@ func _ready() -> void:
 	_hint.text = HELP
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if not DisplayServer.get_name() == "headless" else Input.MOUSE_MODE_VISIBLE
 	ready_done = true
+	if args.has("chapter") or not auto or (args.has("qa") and _qa_file() == "b2"):
+		chapter = Chapter.new()
+		chapter.box = self
+		if auto or args.has("chapter"):
+			chapter.save_path = "user://m6r_prova_%s.json" % args.get("qa", "x")
+		add_child(chapter)
+		_hint.text = Loc.t("help_m6r")
+		if not auto:
+			_start_menu()
 	if auto:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		var s: Node = load("res://tests/m6r_%s.gd" % (_qa_file() if args.has("qa") else "shots" if args.has("shots") else (("film" if args["film"] == "1" else "film_" + String(args["film"])) if args.has("film") else "tests"))).new()
@@ -105,6 +117,13 @@ func _inputs() -> void:
 	var b := InputEventJoypadButton.new()
 	b.button_index = JOY_BUTTON_B
 	InputMap.action_add_event("m6r_sneak", b)
+	InputMap.add_action("m6r_plant")
+	var g := InputEventKey.new()
+	g.physical_keycode = KEY_G
+	InputMap.action_add_event("m6r_plant", g)
+	var h := InputEventJoypadButton.new()
+	h.button_index = JOY_BUTTON_DPAD_UP
+	InputMap.action_add_event("m6r_plant", h)
 
 
 func controls_free() -> bool:
@@ -112,7 +131,7 @@ func controls_free() -> bool:
 
 
 func say(t: String, s := 2.5) -> void:
-	_msg = t
+	_msg = Loc.t(t)
 	_msg_t = s
 
 
@@ -173,15 +192,29 @@ func _build_hud() -> void:
 	v.custom_minimum_size = Vector2(340, 0)
 	v.add_theme_constant_override("separation", 8)
 	_pause.add_child(v)
-	for q: Array in [["Riprendi", func() -> void: toggle_pause()], ["Qualita' media", func() -> void: quality("medium")], ["Qualita' bassa", func() -> void: quality("low")],
-			["Schermo intero", func() -> void: _full()], ["Torna al rifugio", func() -> void: _home()], ["Esci", func() -> void: get_tree().quit()]]:
+	_fill_pause()
+	_pause.visible = false
+	_hud.add_child(_pause)
+
+
+func _fill_pause() -> void:
+	var v := _pause.get_child(0)
+	for c in v.get_children():
+		c.queue_free()
+	var marks: bool = chapter == null or chapter.hud.marks
+	for q: Array in [["m_resume", func() -> void: toggle_pause()], ["m_shelter", func() -> void: _home()], ["m_marks" if marks else "m_marks_off", func() -> void: _marks()],
+			["m_medium", func() -> void: quality("medium")], ["m_low", func() -> void: quality("low")], ["m_full", func() -> void: _full()], ["m_lang", func() -> void: _lang()], ["m_quit", func() -> void: get_tree().quit()]]:
 		var b := Button.new()
-		b.text = q[0]
+		b.text = Loc.t(q[0])
 		b.custom_minimum_size.y = 40
 		b.pressed.connect(q[1])
 		v.add_child(b)
-	_pause.visible = false
-	_hud.add_child(_pause)
+
+
+func _marks() -> void:
+	if chapter:
+		chapter.hud.marks = not chapter.hud.marks
+		_fill_pause()
 
 
 func _label(size: int, off: Vector2, preset: int) -> Label:
@@ -202,12 +235,11 @@ func _full() -> void:
 
 
 func _home() -> void:
+	toggle_pause()
 	if player.driving:
 		rover.speed = 0.0
 		rover.occupied = false
-	rover.place(sector.at(-24, -30, 0.3), deg_to_rad(-150))
-	player.teleport(sector.at(START.x, START.z, 0.1), PI)
-	toggle_pause()
+	respawn()
 
 
 func toggle_pause() -> void:
@@ -216,11 +248,14 @@ func toggle_pause() -> void:
 	_pause.visible = p
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if p else Input.MOUSE_MODE_CAPTURED
 	if p:
-		(_pause.get_child(0).get_child(0) as Button).grab_focus()
+		_fill_pause()
+		(_pause.get_child(0).get_child(-8) as Button).grab_focus()
 
 
 func _unhandled_input(e: InputEvent) -> void:
 	if not ready_done:
+		return
+	if _menu or (chapter and chapter.cine):
 		return
 	if e.is_action_pressed("pause"):
 		toggle_pause()
@@ -318,9 +353,72 @@ func _physics_process(dt: float) -> void:
 	_calm += dt
 	if _calm > 7.0:
 		player.hp = minf(1.0, player.hp + 0.05 * dt)
-	if eco.on_rock and player.state == Narem.S.FOOT and player.is_on_floor() and player.speed < 5.0:
+	# Lettura diretta: un riposizionamento non deve lasciare un riparo sulla sabbia.
+	if player.state == Narem.S.FOOT and sector.rock_dist(player.global_position.x, player.global_position.z) <= 0.5 and player.is_on_floor() and player.speed < 5.0:
 		safe_spot = player.global_position
 		_safe_yaw = player.rotation.y
+
+
+func _what() -> String:
+	if chapter:
+		var s := chapter.prompt()
+		if s != "":
+			return s
+	return "%s  %s" % [Settings.hint("interact"), Loc.t("Sali sul mezzo")] if near_rover() else ""
+
+
+## Menu iniziale sopra la scena viva.
+func _start_menu() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	player.set_state(Narem.S.CUTSCENE)
+	_hint.visible = false
+	_menu = VBoxContainer.new()
+	_menu.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)
+	_menu.offset_left = 90
+	_menu.offset_top = -170
+	_menu.add_theme_constant_override("separation", 10)
+	_hud.add_child(_menu)
+	var t := Label.new()
+	t.text = Loc.t(chapter.data.chapter)
+	t.add_theme_font_size_override("font_size", 46)
+	t.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.7))
+	_menu.add_child(t)
+	var items := [["m_new", func() -> void: _go("new")], ["m_free", func() -> void: _go("free")], ["m_lang", func() -> void: _lang()], ["m_quit", func() -> void: get_tree().quit()]]
+	if Save.exists():
+		items.push_front(["m_continue", func() -> void: _go("continue")])
+	for q: Array in items:
+		var b := Button.new()
+		b.text = Loc.t(q[0])
+		b.custom_minimum_size = Vector2(300, 42)
+		b.pressed.connect(q[1])
+		_menu.add_child(b)
+	(_menu.get_child(1) as Button).grab_focus()
+
+
+func _lang() -> void:
+	Settings.set_v("lang", "en" if Loc.lang() == "it" else "it")
+	_hint.text = Loc.t("help_m6r")
+	if _menu:
+		_menu.queue_free()
+		_start_menu()
+	else:
+		_fill_pause()
+
+
+func _go(k: String) -> void:
+	_menu.queue_free()
+	_menu = null
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	_hint.visible = true
+	_hint_t = 16.0
+	player.teleport(player.global_position, player.rotation.y)
+	if k == "continue" and chapter.resume():
+		return
+	if k == "free":
+		chapter.explore()
+	else:
+		Save.wipe()
+		chapter.begin()
 
 
 func near_rover() -> bool:
@@ -339,7 +437,9 @@ func interact() -> void:
 		Narem.S.RIDING:
 			player.dismount()
 		Narem.S.FOOT:
-			if near_rover():
+			if chapter and chapter.current() != "":
+				chapter.use()
+			elif near_rover():
 				if player.can_enter(rover):
 					player.enter(rover)
 				else:
@@ -347,7 +447,7 @@ func interact() -> void:
 
 
 func _notification(w: int) -> void:
-	if w == NOTIFICATION_APPLICATION_FOCUS_OUT and ready_done and not get_tree().paused and not auto:
+	if w == NOTIFICATION_APPLICATION_FOCUS_OUT and ready_done and not get_tree().paused and not auto and not _menu:
 		toggle_pause()
 
 
@@ -355,10 +455,13 @@ func _process(dt: float) -> void:
 	if not ready_done:
 		return
 	_msg_t -= dt
-	_prompt.text = _msg if _msg_t > 0.0 else ("E  Sali sul mezzo" if near_rover() else "")
+	_prompt.text = _msg if _msg_t > 0.0 else _what()
+	_prompt.visible = chapter == null or not chapter.cine
 	_hint_t -= dt
 	if _hint_t < 0.0:
 		_hint.modulate.a = move_toward(_hint.modulate.a, 0.0, dt)
+	if chapter and _menu == null:
+		_hint.visible = not chapter.cine and not chapter.talking()
 	for p in _storm:
 		var c := get_viewport().get_camera_3d().global_position
 		p.global_position = Vector3(c.x - 26.0, sector.height(c.x, c.z) + 5.0, c.z - 12.0)

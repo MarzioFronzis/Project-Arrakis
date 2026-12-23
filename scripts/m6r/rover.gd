@@ -2,7 +2,7 @@ class_name Rover
 extends CharacterBody3D
 ## Mezzo M6R: guida arcade con massa percepibile, deriva lieve, sospensioni visive e tracce sulla sabbia.
 
-const MAX := 17.0
+const MAX := 15.0
 const REVERSE := 5.0
 const GRAVITY := 20.0
 const TRACK := 1.06
@@ -235,7 +235,8 @@ func _physics_process(dt: float) -> void:
 		if brake or driver == null:
 			speed = move_toward(speed, 0.0, 17.0 * dt)
 		elif absf(th) > 0.05:
-			var tgt := th * (MAX if th > 0 else REVERSE)
+			# La sabbia della tempesta soffoca il motore.
+			var tgt: float = th * (MAX * (0.55 if box.weather == "storm" else 1.0) if th > 0 else REVERSE)
 			var a := lerpf(7.5, 2.2, clampf(absf(speed) / MAX, 0, 1)) if signf(th) == signf(speed) or absf(speed) < 0.5 else 14.0
 			speed = move_toward(speed, tgt, a * absf(th) * dt)
 		else:

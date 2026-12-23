@@ -282,6 +282,23 @@ func _landing() -> void:
 			body.play("jumpup", JUMP_UP[1], JUMP_UP[2], 1.0)
 
 
+## Gesto da fermo verso un punto: il corpo si volta, la ripresa scorre, il controllo torna da solo.
+func act(group: String, a: float, b: float, face: Vector3) -> void:
+	if state != S.FOOT:
+		return
+	set_state(S.INTERACTION)
+	sneak = false
+	_face = atan2(global_position.x - face.x, global_position.z - face.z)
+	await get_tree().create_timer(0.35, false).timeout
+	if state != S.INTERACTION:
+		return
+	body.play(group, a, b)
+	await get_tree().create_timer(b - a + 0.1, false).timeout
+	if state == S.INTERACTION:
+		body.loco()
+		set_state(S.FOOT)
+
+
 ## --- Mezzo -----------------------------------------------------------------------------
 
 const MARK := Vector3(1.06, 0, 0.12)
@@ -631,7 +648,7 @@ func ride_update(dt: float) -> void:
 		_rth = lerpf(_rth, th, 1.0 - exp(-3.0 * dt))
 		w.ride_steer(_rs, th, dt)
 		var load_ := absf(w.turn) * w.speed * 0.045 + maxf(0.0, w.speed - 14.0) * 0.012 + (0.03 if box.weather == "storm" else 0.0)
-		stability = clampf(stability + ((0.34 if brace else 0.09) - load_ * (0.35 if brace else 1.0)) * dt, 0.0, 1.0)
+		stability = clampf(stability + ((0.34 if brace else 0.09) - load_ * (0.35 if brace else 1.0) * (0.6 if box.chapter and box.chapter.flags.has("rope") else 1.0)) * dt, 0.0, 1.0)
 		if stability <= 0.0:
 			box.say("Hai perso la presa")
 			hp = maxf(0.25, hp - 0.2)
