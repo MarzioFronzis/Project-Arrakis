@@ -1,7 +1,7 @@
 # Stato del progetto
 
 Aggiornato: 2026-12-23.
-**Fase: M6R-A consegnata, in attesa del giudizio del produttore.** M6 resta respinta. M6R-B, M6R-C e M7 non sono iniziate. L'autovalutazione visiva non equivale ad approvazione.
+**Fase: stile M6R-A approvato come base; animazioni e compenetrazioni respinte.** Feedback produttore: grafica molto migliorata; animazioni e compenetrazioni da migliorare radicalmente; necessarie trama/quest/cutscene/mob e sviluppo del gioco. M6 resta respinta; nuovo mandato [M6R-B0/B1/B2/C](M6R_BC_GAMEPLAY_CHAPTER.md) da iniziare. Non avviare M7 prima del gate capitolo.
 
 ## M6R-A — prova artistica
 **Avvio:** `builds\M6R\ProjectArrakis-M6R-A.exe`, con il file `.pck` accanto. Dal sorgente: `tools\m6r\play.ps1`.
@@ -54,7 +54,7 @@ Intel Graphics integrata, 1920×1080, qualità media, un run da 10 s per scena, 
 - Nessuna persona l'ha ancora giocata.
 
 ### Prossima attività
-Giudizio del produttore sulla direzione artistica. Nessun altro lavoro fino ad allora.
+Il produttore ha approvato lo stile grafico, non le animazioni o le collisioni. Iniziare B0, quindi B1/B2/C secondo il nuovo mandato, con evidenze e gate capitolo integrato.
 
 ---
 
