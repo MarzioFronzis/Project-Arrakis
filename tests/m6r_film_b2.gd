@@ -17,6 +17,18 @@ func _g_open() -> void:
 	await phys(120)
 
 
+func _g_menu() -> void:
+	box._start_menu()
+	await phys(60)
+	box._menu.queue_free()
+	box._menu = null
+	ch.begin("c1_tessa", true)
+	await phys(30)
+	box.toggle_pause()
+	for i in 45:
+		await get_tree().process_frame
+
+
 func _g_ship() -> void:
 	ch.begin("c5_threshold", true)
 	box.player.teleport(box.sector.at(163, 110, 0.1), 0.0)

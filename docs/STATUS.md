@@ -1,7 +1,24 @@
 # Stato del progetto
 
 Aggiornato: 2026-12-23.
-**Fase: stile M6R-A approvato come base; animazioni e compenetrazioni respinte.** Feedback produttore: grafica molto migliorata; animazioni e compenetrazioni da migliorare radicalmente; necessarie trama/quest/cutscene/mob e sviluppo del gioco. M6 resta respinta; nuovo mandato [M6R-B0/B1/B2/C](M6R_BC_GAMEPLAY_CHAPTER.md) da iniziare. Non avviare M7 prima del gate capitolo.
+**Fase: capitolo I integrato (M6R-B0, B1, B2, C) consegnato, in attesa del giudizio del produttore.** Non avviare M7 né ampliare il mondo prima di quel giudizio.
+
+## M6R-B0/B1/B2/C — capitolo I
+**Avvio:** `builds\M6R-Capitolo1\ProjectArrakis-M6R-Capitolo1.exe`, con il file `.pck` accanto. Dal sorgente: `tools\m6r\play.ps1`.
+
+| Blocco | Contenuto | Evidenze |
+|---|---|---|
+| B0 | animazioni da cattura di movimento, piede bloccato, salita sul mezzo senza compenetrazioni | [QA](m6r_b0/QA.md), [prima e dopo](m6r_b0/prima_dopo.mp4) |
+| B1 | vermi autonomi attirati dal rumore, cavalcata, due specie di fauna, quattro personaggi | [QA](m6r_b1/QA.md) |
+| B2 | cinque quest, HUD, mappa, salvataggi, attività facoltativa, italiano e inglese | [QA](m6r_c/QA.md) |
+| C | suono spaziale, voci, musica originale, due cinematiche saltabili | [QA](m6r_c/QA.md), [video](m6r_c/capitolo1.mp4) |
+
+Prove: 22 su 22 superate per M6R, 14 suite su 14 per la v0.6. Prestazioni, memoria e **limiti noti** sono nel [QA del capitolo](m6r_c/QA.md). I principali: durata umana non misurata, audio mai giudicato a orecchio, tempesta sotto i 60 fps a 1080p, build macOS mai avviata.
+
+### Prossima attività
+Raccogliere il giudizio del produttore sul capitolo: animazioni, voci, suono, ritmo e durata.
+
+---
 
 ## M6R-A — prova artistica
 **Avvio:** `builds\M6R\ProjectArrakis-M6R-A.exe`, con il file `.pck` accanto. Dal sorgente: `tools\m6r\play.ps1`.
@@ -52,9 +69,6 @@ Intel Graphics integrata, 1920×1080, qualità media, un run da 10 s per scena, 
 - Il confronto con la v0.6 è per soggetto, non alla stessa inquadratura: i due mondi hanno geografie diverse.
 - La sandbox M6R non è stata esportata né provata per macOS.
 - Nessuna persona l'ha ancora giocata.
-
-### Prossima attività
-Il produttore ha approvato lo stile grafico, non le animazioni o le collisioni. Iniziare B0, quindi B1/B2/C secondo il nuovo mandato, con evidenze e gate capitolo integrato.
 
 ---
 

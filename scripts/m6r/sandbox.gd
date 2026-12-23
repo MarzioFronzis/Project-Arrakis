@@ -85,6 +85,10 @@ func _ready() -> void:
 	cam.snap(deg_to_rad(-160))
 	_hint.text = HELP
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if not DisplayServer.get_name() == "headless" else Input.MOUSE_MODE_VISIBLE
+	var ms := AudioEffectHardLimiter.new()
+	ms.ceiling_db = -1.5
+	if AudioServer.get_bus_effect_count(0) == 0:
+		AudioServer.add_bus_effect(0, ms)
 	sound = M6RSound.new()
 	sound.box = self
 	add_child(sound)
@@ -147,6 +151,10 @@ func quality(q: String) -> void:
 	RenderingServer.directional_shadow_atlas_set_size(2048 if q == "low" else 4096, true)
 	light.sun.directional_shadow_max_distance = 90.0 if q == "low" else 170.0
 	light.env.glow_enabled = q != "low"
+	# La polvere fitta costa riempimento: sul preset basso meno cartelloni, un po' piu' densi.
+	for i in _storm.size():
+		_storm[i].amount = ([48, 20] if q == "low" else [110, 46])[i]
+		_storm[i].color.a = 1.0
 
 
 func set_light(k: String) -> void:

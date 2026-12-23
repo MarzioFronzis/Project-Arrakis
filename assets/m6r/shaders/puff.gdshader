@@ -12,6 +12,8 @@ void vertex() {
 	mat4 mw = mat4(normalize(INV_VIEW_MATRIX[0]), normalize(INV_VIEW_MATRIX[1]), normalize(INV_VIEW_MATRIX[2]), MODEL_MATRIX[3]);
 	mw = mw * mat4(vec4(cos(INSTANCE_CUSTOM.x), -sin(INSTANCE_CUSTOM.x), 0.0, 0.0), vec4(sin(INSTANCE_CUSTOM.x), cos(INSTANCE_CUSTOM.x), 0.0, 0.0), vec4(0.0, 0.0, 1.0, 0.0), vec4(0.0, 0.0, 0.0, 1.0));
 	float s = length(MODEL_MATRIX[0].xyz);
+	// A ridosso dell'obiettivo sarebbe comunque trasparente: si chiude e non riempie lo schermo.
+	s *= step(2.0, -(VIEW_MATRIX * MODEL_MATRIX[3]).z);
 	mw = mw * mat4(vec4(s, 0.0, 0.0, 0.0), vec4(0.0, s, 0.0, 0.0), vec4(0.0, 0.0, s, 0.0), vec4(0.0, 0.0, 0.0, 1.0));
 	MODELVIEW_MATRIX = VIEW_MATRIX * mw;
 	cell = vec2(float(INSTANCE_ID % 2), float((INSTANCE_ID / 2) % 2)) * 0.5;

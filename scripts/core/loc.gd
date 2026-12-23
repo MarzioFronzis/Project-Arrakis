@@ -18,6 +18,7 @@ func _ready() -> void:
 		var m := _read("res://data/m6r.json")
 		strings.merge(m.get("ui", {}))
 		lines.merge(m.get("lines", {}))
+		speakers.merge(m.get("speakers", {}))
 
 
 func _read(path: String) -> Dictionary:

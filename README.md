@@ -5,23 +5,24 @@ Progetto personale sperimentale, fan game non ufficiale di Dune. Non affiliato n
 Action adventure single-player offline, terza persona, campagna lineare nel mondo aperto desertico di Arrakis, in una remota epoca precedente alla vicenda principale. Esplorazione, guida arcade, creature colossali cavalcabili, progressiva occupazione industriale per la spezia. Estetica originale retro-cinematografica PS2/PS3, leggibile e leggera. Tono maturo, serio, misterioso. Windows e macOS.
 
 ## Stato
-La demo v0.6 è stata respinta sul piano artistico. È pronta la prova M6R-A, una piccola zona ricostruita da zero, in attesa di giudizio. Risultati, misure e limiti: [docs/STATUS.md](docs/STATUS.md). La campagna completa è una prospettiva, non una promessa.
+È pronto il primo capitolo integrato, *Figli della sabbia*, in attesa di giudizio. Risultati, misure e limiti: [docs/STATUS.md](docs/STATUS.md). La campagna completa è una prospettiva, non una promessa.
 
-## Prova artistica M6R-A
-![Rifugio](docs/m6r/2_rifugio.jpg)
+## Giocare al capitolo I
+![Cavalcata](docs/m6r_c/6_cavalcata.jpg)
 
-Apri `builds\M6R\ProjectArrakis-M6R-A.exe`. Serve una scheda grafica con Vulkan. [Video](docs/m6r/M6R-A_gameplay.mp4), [confronto con la v0.6](docs/m6r/confronto_v06_m6r.jpg).
+Apri `builds\M6R-Capitolo1\ProjectArrakis-M6R-Capitolo1.exe`. Serve una scheda grafica con Vulkan. [Video](docs/m6r_c/capitolo1.mp4).
 
 | Tasto | Azione |
 |---|---|
-| WASD, mouse, Shift, Spazio | movimento, camera, corsa, salto o freno |
-| C | andatura irregolare |
-| E, R | sali o scendi dal mezzo, raddrizzalo |
-| 1, 2, 3 | giorno, tramonto, tempesta |
-| N | richiama il passaggio del verme |
-| H, Esc | mostra i comandi, pausa |
+| WASD, mouse, Shift | movimento, camera, corsa |
+| Spazio | salto, freno, presa sul verme |
+| C | andatura irregolare, che il verme non sente |
+| E | parla, usa, sali o scendi |
+| G | pianta il segnalatore |
+| R | raddrizza il mezzo |
+| M, Esc, Invio | mappa, pausa, salta la scena |
 
-Per ricreare la build: `Godot --headless --path . --export-release "Windows M6R" builds/M6R/ProjectArrakis-M6R-A.exe`.
+La cartella `builds` non è nel repository. Per creare la build: `Godot --headless --path . --export-release "Windows M6R" builds/M6R-Capitolo1/ProjectArrakis-M6R-Capitolo1.exe`.
 
 ## Giocare alla v0.6
 Apri `builds\Windows\ProjectArrakis.exe`. La cartella `builds` non è nel repository: per crearla usa il comando `export` qui sotto.

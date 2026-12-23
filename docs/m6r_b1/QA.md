@@ -4,7 +4,7 @@
 ## Ecologia, fuori da ogni missione
 | Condizione | Segnali | Caccia | Colpo | Allarme max | Verme nell'inquadratura |
 |---|---|---|---|---|---|
-| Guida continua | 15 s | 31 s | 35 s | 1,00 | 11,0 s |
+| Guida continua | 15 s | 60 s | 68 s | 1,00 | 17,0 s |
 | Corsa a piedi | 21 s | 43 s | 46 s | 0,94 | 8,4 s |
 | Cammino ritmico | 60 s | mai in 120 s | mai | 0,70 | 0 s |
 | Passo irregolare | mai in 120 s | mai | mai | 0,00 | — |

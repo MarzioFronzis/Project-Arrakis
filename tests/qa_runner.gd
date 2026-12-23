@@ -171,7 +171,7 @@ func _data() -> void:
 		for l: String in ["it", "en"]:
 			if str(e.get(l, "")) == "":
 				miss.append(id + ":" + l)
-			if not ResourceLoader.exists("res://assets/audio/voice/%s/%s.ogg" % [l, id]):
+			if not ResourceLoader.exists("res://assets/audio/voice/%s/%s.ogg" % [l, id]) and not ResourceLoader.exists("res://assets/m6r/voice/%s/%s.ogg" % [l, id]):
 				miss.append("voce %s/%s" % [l, id])
 	for q: String in Loc.sequences:
 		for id: String in Loc.sequences[q]:
