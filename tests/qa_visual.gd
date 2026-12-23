@@ -150,6 +150,57 @@ func shots(runner: Node) -> void:
 		w.camera._idle = 0.0
 		await _wait(0.8)
 		await _shot("ship")
+	if _want("intro"):
+		var w: World = await q.world({})
+		await _wait(4.0)
+		await _shot("intro1")
+		await _wait(5.5)
+		await _shot("intro2")
+		await _wait(4.0)
+		await _shot("intro3")
+		w.dialogue.stop()
+	if _want("epilogue"):
+		var p := f.place("threshold")
+		var w := await _place("arrive", f.at(p.x + 45, p.z + 20, 0.3), 1.0)
+		# "arrive" non e' un passo salvabile: il gioco lo raggiunge solo cavalcando.
+		w.mission._goto("epilogue")
+		await _wait(3.0)
+		await _shot("epilogue1")
+		await _wait(10.0)
+		await _shot("epilogue2")
+		await _wait(6.0)
+		await _shot("conclusion")
+		w.hud.resume()
+	if _want("attack"):
+		var w := await _place("free", f.at(20, -590, 0.3), 0.6)
+		w.player.invulnerable = 99.0
+		w.worm._spawn(f.at(-14, -632), f.at(20, -590))
+		w.worm.set_state(Worm.State.CHASE)
+		w.worm.depth = 0.4
+		w.worm.speed = 7.0
+		for i in 900:
+			w.camera.yaw = atan2(-(w.worm.pos.x - w.player.global_position.x), -(w.worm.pos.z - w.player.global_position.z))
+			w.camera._idle = 0.0
+			await q.get_tree().process_frame
+			if w.worm._attack > 0.5:
+				break
+		await _shot("attack")
+	if _want("observe"):
+		var c := f.place("call")
+		var w := await _place("observe_place", f.at(c.x, c.z, 0.3), 0.0)
+		await _wait(0.3)
+		w.place_signaler()
+		await _wait(1.2)
+		await _shot("signaler")
+		var p := f.place("pass")
+		w.player.teleport(f.at(p.x - 60, p.z - 18, 0.3), 1.4)
+		w.camera.snap(atan2(-(c.x - p.x + 60), -(c.z - p.z + 18)))
+		for i in 60 * 60 * 4:
+			await q.get_tree().process_frame
+			if w.worm.mountable:
+				break
+		await _wait(2.0)
+		await _shot("observe")
 	if _want("map"):
 		var w := await _place("crest3", f.at(-100, 180, 0.3), -1.0)
 		w.hud.toggle_map()
