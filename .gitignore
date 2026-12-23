@@ -1,0 +1,28 @@
+# Godot 4
+.godot/
+.import/
+.export/
+.export_presets/
+*.translation
+# Never commit credentials or local secrets
+.env
+.env.*
+!.env.example
+*.p12
+*.pfx
+*.pem
+*.key
+export_credentials.cfg
+# Build/cache outputs
+/build/
+/builds/
+/dist/
+/tmp/
+/test-results/
+*.log
+__pycache__/
+.venv/
+.DS_Store
+Thumbs.db
+.vscode/
+# Version project.godot, export_presets.cfg without secrets, .uid and import settings.
